@@ -1,0 +1,23 @@
+# Sidebar
+
+[Home](Home)
+
+## Installation & Setup
+- [Installation & Setup](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-and-setup)
+- [Installation using pip](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-using-pip)
+- [Verification of algebra libraries](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#verify-that-pymc-is-using-fast-linear-algebra-libraries)
+
+## Description of inputs
+- [.ini files](Description of inputs/.ini files)
+
+## Contributing
+- [Contributing Guide](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#contributing)
+
+## About
+- [Changelog](https://github.com/openghg/openghg_inversions/blob/devel/CHANGELOG.md)
+- [License](https://github.com/openghg/openghg_inversions/blob/devel/LICENSE)
+
+## Community
+- [Discussions](https://github.com/openghg/openghg_inversions/discussions)
+- [Issues](https://github.com/openghg/openghg_inversions/issues)
+- [Pull Requests](https://github.com/openghg/openghg_inversions/pulls)
