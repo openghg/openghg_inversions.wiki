@@ -1,6 +1,6 @@
 # Getting started with OpenGHG Inversions
 
-This is an overview of what OpenGHG Inversions does, and how to use it.
+Here is an overview of what OpenGHG Inversions does, and how to use it.
 
 ## Table of Contents
 
@@ -21,6 +21,11 @@ This is an overview of what OpenGHG Inversions does, and how to use it.
 <a id="orgf3238fd"></a>
 
 # Overview
+
+OpenGHG inversions aims to estimate emissions of atmospheric gases using an inverse modelling framework.
+This is not a black box implementation. It requires the user to make choices on how best to set up their estimation method for the application. OpenGHG inversions facilitates the chosen set up and allows parameters to be changes with relative ease.
+
+
 
 -   Countries are required to create &ldquo;bottom-up&rdquo; inventories of emissions. These may be totals for a country, or may be a map of estimated emissions for a given time period.
 -   To check these inventories, we create &ldquo;top-down&rdquo; constraints by passing emissions/flux maps through a physical model and comparing the result with observations. We use a Bayesian model to update the flux maps using the given observation data.
