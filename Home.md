@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/openghg/logo/main/OpenGHG_Logo_Landscape.png" alt="Logo of OpenGHG" width="200"> 
+<img src="https://raw.githubusercontent.com/openghg/logo/main/OpenGHG_Logo_Landscape.png" alt="Logo of OpenGHG" width="400"> 
 
 # Wiki for openghg_inversions
 
