@@ -9,8 +9,8 @@
 
 ## Getting started
 - [Conceptual Introduction](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction)
-  -[Introduction][https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#introduction]
-  -[Conceptual Workflow](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#conceptual-workflow)
+  - [Introduction][https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#introduction]
+  - [Conceptual Workflow](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#conceptual-workflow)
 - [Getting Started](https://github.com/openghg/openghg_inversions/wiki/Getting-started)
 
 
