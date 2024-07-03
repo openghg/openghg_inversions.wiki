@@ -39,14 +39,14 @@ The initial flux file must [follow the formatting](https://docs.openghg.org/tuto
 
 The original data can come from a variety of places, e.g. the [EDGAR inventory](https://edgar.jrc.ec.europa.eu/), which contains spatially resolved emissions for many UNFCCC reported gases.
 
-### Country mask
+## Country mask
 
 For a given domain, a country mask is needed (in netcdf format). This country mask defines the countries (or regions) that emissions will be quantified for and will be included in the output from OpenGHG inversions.
 If a country mask is not available it may be easiest to 1) contact someone in ACRG at the University of Bristol to see if it already exists and can be shared and, failing that, 2) use preexisting [code from the ACRG](https://github.com/ACRG-Bristol/acrg/blob/develop/acrg/countrymask.py) to generate the country mask.
 
 The country mask can be used between all inversions that you do.
 
-### Boundary condition basis function
+## Boundary condition basis function
 
 A boundary conditions basis function is needed to tell the inversion how to treat the atmospheric mole fraction at the boundaries of the domain. For example, it may be split into only the four cardinal directions, or also into vertical chunks, or as some form of gradient. 
 
