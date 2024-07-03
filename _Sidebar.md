@@ -7,11 +7,12 @@
 - [Installation using pip](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-using-pip)
 - [Verification of algebra libraries](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#verify-that-pymc-is-using-fast-linear-algebra-libraries)
 
-## Description of inputs
+## [Description of Inputs](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs)
 - [.ini files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#ini-files)
 
 ## Contributing
 - [Contributing Guide](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#contributing)
+- [Code of Conduct](https://github.com/openghg/openghg_inversions/blob/devel/CONDUCT.md)
 
 ## About
 - [Changelog](https://github.com/openghg/openghg_inversions/blob/devel/CHANGELOG.md)
