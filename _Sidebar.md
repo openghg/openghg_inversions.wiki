@@ -16,8 +16,14 @@
 
 
 ## Description of Inputs
-- [.ini files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#ini-files)
-- [Sample .ini file](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#sample-ini-file)
+- [Overview of inputs](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#overview-of-inputs-needed-for-openghg-inversions)
+- [Atmospheric measurements](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#atmospheric-measurements)
+- [Footprints boundary conditions and _a priori_ flux](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#footprints-boundary-conditions-and-a-priori-flux)
+  - [Footprints](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#footprints)
+  - [Boundary conditions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-conditions)
+  - [_A priori_ flux/emissions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#a-priori-fluxemissions)
+- [Country mask](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#country-mask)
+- [Boundary condition basis function](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-condition-basis-function)
 
 ## Contributing
 - [Contributing Guide](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#contributing)
