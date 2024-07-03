@@ -12,6 +12,7 @@
 
 ## [Description of Inputs](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs)
 - [.ini files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#ini-files)
+- [Sample .ini file](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#sample-ini-file)
 
 ## Contributing
 - [Contributing Guide](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#contributing)
