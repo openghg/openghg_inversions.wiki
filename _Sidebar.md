@@ -4,12 +4,12 @@
 
 ## Installation & Setup
 - [Installation & Setup](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-and-setup)
-- [Installation using pip](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-using-pip)
-- [Verification of algebra libraries](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#verify-that-pymc-is-using-fast-linear-algebra-libraries)
+  - [Installation using pip](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-using-pip)
+  - [Verification of algebra libraries](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#verify-that-pymc-is-using-fast-linear-algebra-libraries)
 
 ## Getting started
 - [Conceptual Introduction](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction)
-  - [Introduction][https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#introduction]
+  - [Introduction](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#introduction)
   - [Conceptual Workflow](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#conceptual-workflow)
 - [Getting Started](https://github.com/openghg/openghg_inversions/wiki/Getting-started)
 
