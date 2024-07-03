@@ -8,7 +8,7 @@
 - [Verification of algebra libraries](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#verify-that-pymc-is-using-fast-linear-algebra-libraries)
 
 ## Getting started
-- [Getting started](Getting started)
+- [Getting started](https://github.com/openghg/openghg_inversions/wiki/Getting-started)
 
 ## [Description of Inputs](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs)
 - [.ini files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#ini-files)
