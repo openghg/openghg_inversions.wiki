@@ -8,7 +8,7 @@
 - [Verification of algebra libraries](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#verify-that-pymc-is-using-fast-linear-algebra-libraries)
 
 ## Description of inputs
-- [.ini files](Description of inputs/.ini files)
+- [.ini files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#ini-files)
 
 ## Contributing
 - [Contributing Guide](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#contributing)
