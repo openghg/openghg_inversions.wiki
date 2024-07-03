@@ -1,4 +1,4 @@
-# Sidebar
+# Contents
 
 [Home](Home)
 
@@ -24,6 +24,7 @@
     - [_A priori_ flux/emissions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#a-priori-fluxemissions)
   - [Country mask](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#country-mask)
   - [Boundary condition basis function](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-condition-basis-function)
+- [Inputs file](https://github.com/openghg/openghg_inversions/wiki/Specifying-inputs-using-a-.ini-file)
 
 ## Contributing
 - [Contributing Guide](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#contributing)
