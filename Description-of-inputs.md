@@ -1,3 +1,18 @@
+# Overview of inputs needed for OpenGHG inversions
+
+Once OpenGHG inversions [is installed](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-and-setup) we need to prepare the required inputs to the model.
+
+## Atmospheric measurements
+
+The first thing we need to get ready is the measurements of the gas of interest. It is these measurements that will inform the inversion framework.
+
+The measurements should be prepared using [OpenGHG](https://openghg.org/). This will ensure that they are in the correct format to be read by OpenGHG inversion. Once the measurement data has been sourced, it can be prepared in the correct fashion using the tutorial [here](https://docs.openghg.org/tutorials/local/Adding_data/Adding_observation_data.html).
+
+## Footprints, boundary conditions and _a priori_ flux
+
+
+
+
 # .ini files
 
 <a id="orge4d8500"></a>
