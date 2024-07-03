@@ -11,6 +11,7 @@
 - [Conceptual Introduction](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction)
   - [Introduction](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#introduction)
   - [Conceptual Workflow](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#conceptual-workflow)
+  - [Primer on Statistical Inference](https://github.com/openghg/openghg_inversions/wiki/Primer-on-Statistical-Inference)
 - [Getting Started](https://github.com/openghg/openghg_inversions/wiki/Getting-started)
 
 
