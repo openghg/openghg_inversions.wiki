@@ -3,3 +3,5 @@
 # Wiki for openghg_inversions
 
 Welcome to the openghg_inversions wiki!
+
+Here we will introduce what openghg_inversions is and what this wiki contains.
