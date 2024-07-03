@@ -15,7 +15,7 @@
 - [Getting Started](https://github.com/openghg/openghg_inversions/wiki/Getting-started)
 
 
-## [Description of Inputs](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs)
+## Description of Inputs
 - [.ini files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#ini-files)
 - [Sample .ini file](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#sample-ini-file)
 
