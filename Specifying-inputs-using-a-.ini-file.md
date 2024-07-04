@@ -39,13 +39,13 @@ This section details some of the most overarching details about the inversion.
 
 `use_tracer` must be a bool (`True` or `False`). For RHIME, this must always be `False` as a tracer method is not currently implemented. This will be set to `True` if using [a method that uses a tracer species](https://doi.org/10.5194/acp-22-3911-2022) to quantify emissions within OpenGHG inversion. 
 
-`sites` is defined list containing all the measurement sites used in the inversion over the inversion period. Each site is defined by a three letter code (e.g., "MHD") and would look something like ["MHD","TAC","JFJ"]. Note that the ordering of the sites may be important for other inputs later in the inputs file, so try to remember what order you have written them in! If measurements from a certain site are not available  over the inversion period, that site will be ignored in the inversion. If no measurements are available, the inversion will fail. 
+`sites` is defined list containing all the measurement sites used in the inversion over the inversion period. Each site is defined by a three letter code (e.g., "MHD") and would look something like `["MHD","TAC","JFJ"]`. Note that the ordering of the sites may be important for other inputs later in the inputs file, so try to remember what order you have written them in! If measurements from a certain site are not available  over the inversion period, that site will be ignored in the inversion. If no measurements are available, the inversion will fail. 
 
-`averaging_period` is a list that defines whether the measurements should be averaged into coarser time periods. For example, measurements may be made at a high frequency of every few minutes or so. The meteorology used to produce the footprints will likely have a temporal resolution on the order of hourly, and therefore will not be able to resolve the high frequency fluctuation seen in the measurements. Along with other reasons, we can average the measurements in to a coarser resolution. The time will be defined in the same way as [pandas time frequencies](https://pandas.pydata.org/docs/user_guide/timeseries.html#timeseries-offset-aliases), for example "1h" for one hour. Therefore, if we wanted to average our sites `sites = ["MHD","TAC","JFJ"]` to 1, 2, and 3 hours respectively, we would have `averaging_period = ["1h","2h","3h"]`. Note that this averaging will be done on the measurements stored in your object store and not the native measurements. If there is some preprocessing step that has already averaged the data in some way, this will not be known to OpenGHG inversions.
+`averaging_period` is a list that defines whether the measurements should be averaged into coarser time periods. For example, measurements may be made at a high frequency of every few minutes or so. The meteorology used to produce the footprints will likely have a temporal resolution on the order of hourly, and therefore will not be able to resolve the high frequency fluctuation seen in the measurements. Along with other reasons, we can average the measurements in to a coarser resolution. The time will be defined in the same way as [pandas time frequencies](https://pandas.pydata.org/docs/user_guide/timeseries.html#timeseries-offset-aliases), for example "1h" for one hour. For no averaging, set that list entry to `None`. If we wanted to average our sites `sites = ["MHD","TAC","JFJ"]` to 1, 2, and 3 hours respectively, we would have `averaging_period = ["1h","2h","3h"]`. The list length must be the same length as `sites`. Note that this averaging will be done on the measurements stored in your object store and not the native measurements. If there is some preprocessing step that has already averaged the data in some way, this will not be known to OpenGHG inversions.
 
-`start_date` is the start date of when emissions will be quantified in the inversion, and from when measurements will first be used. The date format is YYYY-mm-dd.
+`start_date` is the start date of when emissions will be quantified in the inversion, and from when measurements will first be used. The date format is "YYYY-mm-dd".
 
-`end_date` is the end date of when emissions will be quantified and when measurements will no longer be used. The date format is YYYY-mm-dd. Note that `end_date` is not inclusive, e.g., an end date of `"2020-02-01"` will only use measurements up until, and including, 31st January 2020.
+`end_date` is the end date of when emissions will be quantified and when measurements will no longer be used. The date format is "YYYY-mm-dd". Note that `end_date` is not inclusive, e.g., an end date of `"2020-02-01"` will only use measurements up until, and including, 31st January 2020.
 
 ```
 ; save_merged_data (bool): If True, saves merged data object
@@ -56,7 +56,13 @@ save_merged_data = False
 reload_merged_data = False
 merged_data_dir = " "
 ```
+`save_merged_data` is a bool to tell the framework whether it should save a copy of the data required for the inversion once the [various input files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#overview-of-inputs-needed-for-openghg-inversions) have been read. Reading lots of input files can add a lot of overhead to the run and so this may save time if the same inversion will be run many times without manipulating the input files (e.g., when changing probability distributions in the statistical model).
 
+`reload_merged_data` is a bool that tells OpenGHG inversions whether to read a merged data file from a previous run where `save_merged_data` was set to `True`. 
+
+`merged_data_dir` is the directory to which the merged data file should be saved if `save_merged_data = True`. If `save_merged_data = False`, this input has no purpose.  
+
+```
 ; inlet (list/None): Specific measurements inlet height for the site (list - must match number of sites)
 ; instrument (list/None): Specific instrument for the site (list - must match number of sites)
 ; calibration_scale (str): Measurement calibration scale to use
@@ -68,7 +74,18 @@ instrument = None
 calibration_scale = None
 obs_data_level = None
 filters = []
+```
+`inlet` is the inlet height of the measurement site (see [openghg_defs](https://github.com/openghg/openghg_defs)). This has to be a list in the same order as `sites` and can have the entry `None` if the default inlet height is to be used, or if there is only one inlet height. Each entry is given as a string in metres, e.g., ["10m"]. To keep everything as the defaults just set `inlet = None`.
 
+`instrument` is the choice of instrument, which is needed is there is more than one instrument that makes a measurement of the same species at a particular site and in your chosen object store. The instrument will be that as defined in your object store. It will be easiest to use the [openGHG search functions](https://docs.openghg.org/api/devapi_retrieve.html#search-functions) if you are unsure what you have in your object store. To stick with the defaults, set `instrument = None`.
+
+`calibration_scale` is used in the situation where there are multiple measurements in the same object store made at the same measurement sites and the same instrument but on different calibration scales. This is most likely unneeded for most situations, but this can be explored using the [openGHG search functions](https://docs.openghg.org/api/devapi_retrieve.html#search-functions). Defaults to `None` (i.e., just use whatever is there).
+
+`obs_data_level` is another way to differentiate conflicting data sets if there are multiple levels of data quality in the same object store. Likely not needed. This must be given as a list the same length of `sites` and with the same ordering for each site as in the `sites` input. Defaults to `None`.
+
+`filters` specify ways to remove measurement data that may be difficult to model and cause issues in the inversion. This can either be a list or dictionary with sites as the keys. A different filter, or multiple filters, can be applied to different sites. For example, you could use filters = {"MHD": ["pblh_inlet_diff", "pblh_min"], "JFJ": None} to use two different filters at MHD and no filter at JFJ. There is currently not useful documentation for this. The most informative place will be to look at the docstring of the [filtering function](https://github.com/openghg/openghg_inversions/blob/devel/openghg_inversions/utils.py) in the code, or running `from openghg_inversions import utils` and then `?utils.filtering`. If using a list, it must be in the same order as the `sites` input.
+
+```
 [INPUT.STORES]
 ; OpenGHG object stores for various data. NB. All data may come from the same 
 ;   object store. This facilitates using multiple object stores.
