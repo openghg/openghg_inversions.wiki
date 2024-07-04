@@ -284,17 +284,29 @@ boundary condition basis function over the entire inversion period.
 ; burn (int): Number of iterations to burn/discard in MCMC
 ; tune (int): Number of iterations to use to tune step size
 
-nit =     ; (required)
-burn =    ; (required)
-tune =    ; (required)
+nit = 100000    ; (required)
+burn =  2000  ; (required)
+tune =  10000  ; (required)
 ```
+An MCMC algorithm samples the posterior distribution many times, gradually building a distribution of samples that reflect the full posterior. There are multiple sources that offer [a brief introduction to MCMC sampling.](https://hschuett.github.io/BayesForAccountingResearch/mcmc.html#:~:text=The%20length%20of%20each%20chain,1%2C000%20iterations%20of%20each%20chain.). The number of iterations needed for convergence can be difficult to know before running, so it's best to err on the side of caution and run more samples than you think you'll need. Samplers like NUTS are much more efficient at sampling most models than Metropolis-Hastings samplers, and NUTS would likely need fewer samples for convergence. However, more complex models will likely need more samples.
+
+- `nit` is the number of samples, or iteration, that the MCMC sampler will sample in total after tuning. It may take some experimenting to discover how many are needed for convergence as every problem is likely to differ. If in doubt, sample more. Must be an integer.
+
+- `burn` is the number of samples that should be discarded at the start of the sampling. This is generally needed for random walk samplers (such as Metropolis-Hastings samplers) as it takes a long time for the samplers to reach the ['typical set'](https://arxiv.org/pdf/1701.02434) from its starting point, and may skew the distribution. For Hamiltonian-based samplers, like HMC and NUTS, it's generally not needed to discard or 'burn' many samples as they very quickly find this 'typical set'.
+
+- `tune` is the number of iterations that will be used to tune the sampler prior to sampling. There is no hard and fast rule for how many sampling steps to use, but a more complex problem may require more sampling steps. 
 
 ```
 [MCMC.NCHAIN]
 ; nchain (int): Number of chains to run simultaneously. Must be >=2 to allow convergence to be checked.
 
 nchain = 2
+```
+The only reliable way to test for convergence (or at least test for a lack of convergence) of MCMC samples is to perform the sampling multiple times and compare them. 
 
+- `nchain` is the number of times to perform the MCMC sampling, mainly for convergence checks.
+
+```
 [MCMC.OPTIONS]
 ; averaging_error (bool): Add variability in averaging period to the measurement error (Note: currently this
 ;                         doesn't work correctly)
@@ -325,7 +337,9 @@ save_trace = True
 calculate_min_error = True
 pollution_events_from_obs = True
 no_model_error = False
+```
 
+```
 [MCMC.OUTPUT]
 ; Details of where to write the output
 ; outputpath (str): Directory to write output
