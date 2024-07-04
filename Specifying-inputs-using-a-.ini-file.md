@@ -34,14 +34,16 @@ start_date = " "       ; (required - but can be specified on command line instea
 end_date = " "         ; (required - but can be specified on command line instead)
 ```
 This section details some of the most overarching details about the inversion. \
+\
 `species` is the gas of interest. Species names must be given in a way that OpenGHG will understand. Information on how these are named can be found in the [openghg_defs](https://github.com/openghg/openghg_defs) repository. \
+\
 `use_tracer` must be a bool (`True` or `False`). For RHIME, this must always be `False` as a tracer method is not currently implemented. This will be set to `True` if using [a method that uses a tracer species](https://doi.org/10.5194/acp-22-3911-2022) to quantify emissions within OpenGHG inversion. \
 \
 `sites` is defined list containing all the measurement sites used in the inversion over the inversion period. Each site is defined by a three letter code (e.g., "MHD") and would look something like ["MHD","TAC","JFJ"]. Note that the ordering of the sites may be important for other inputs later in the inputs file, so try to remember what order you have written them in! If measurements from a certain site are not available  over the inversion period, that site will be ignored in the inversion. If no measurements are available, the inversion will fail. \
 \
 `averaging_period` is a list that defined whether the measurements should be averaged into coarser time periods
 
-
+```
 ; save_merged_data (bool): If True, saves merged data object
 ; reload_merged_data (bool): If True, reads merged data object rather than rerunning get_data
 ; merged_data_dir (str): Path to directory with merged data objects.
@@ -49,6 +51,7 @@ This section details some of the most overarching details about the inversion. \
 save_merged_data = False
 reload_merged_data = False
 merged_data_dir = " "
+```
 
 ; inlet (list/None): Specific measurements inlet height for the site (list - must match number of sites)
 ; instrument (list/None): Specific instrument for the site (list - must match number of sites)
