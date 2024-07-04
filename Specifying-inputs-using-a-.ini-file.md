@@ -269,7 +269,15 @@ This section defines the probability distributions for the various parameters es
 bc_freq = None
 sigma_freq = None
 sigma_per_site = True
+```
+- `bc_freq` is the frequency for which to estimate the boundary conditions. E.g., if your inversion period is over one year but you would like to adjust the boundary conditions each month, you can set `bc_freq="monthly"` or to some other time period following [pandas time frequencies](https://pandas.pydata.org/docs/user_guide/timeseries.html#timeseries-offset-aliases). If set to `None`, a single scaling is applied to each 
+boundary condition basis function over the entire inversion period.
 
+- `sigma_freq` is the frequency for which to estimate the model error, described by the `sigprior` input. This behaves, and is defined, in the same way as `bc_freq`.
+
+- `sigma_per_site` defines whether a separate model error, described by the `sigprior` input, will be estimated for each measurement site, or a single model error will be applied to all sites. This is a bool, with `True` defining a model error for each site.
+
+```
 [MCMC.ITERATIONS]
 ; Iteration parameters
 ; nit (int): Number of iterations for MCMC
@@ -279,7 +287,9 @@ sigma_per_site = True
 nit =     ; (required)
 burn =    ; (required)
 tune =    ; (required)
+```
 
+```
 [MCMC.NCHAIN]
 ; nchain (int): Number of chains to run simultaneously. Must be >=2 to allow convergence to be checked.
 
