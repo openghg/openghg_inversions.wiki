@@ -371,4 +371,4 @@ Finally, these inputs set the location of where the output files from the invers
 
 - `outputpath` is the path to the directory to which you would like to write the outputs.
 
-- `outputname` is the identifier tag that you would like to give the output. The final output filename will be have the format {species}_{domain}_{outputname}_{start_date}.nc.
+- `outputname` is the identifier tag that you would like to give the output. The final output filename will be have the format {species}"_"{domain}"_"{outputname}"_"{start_date}.nc.
