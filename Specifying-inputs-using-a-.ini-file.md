@@ -98,8 +98,18 @@ bc_store = " "            ; (required)
 obs_store = " "           ; (required)
 footprint_store = " "     ; (required)
 emissions_store = " "     ; (required)
+```
+The input stores are the object stores where the various input data sets to the inversion are location. If you have not set up your object stores, or the term object store is unfamiliar to you, see the [openGHG tutorials](https://docs.openghg.org/tutorials/index.html). You will have to make sure that openGHG is aware of your object stores, which you can [configure by following these instructions](https://docs.openghg.org/install.html#configuration).
 
+`bc_store' is the name of the object store containing the [boundary conditions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-conditions).
 
+`obs_store' is the name of the object store containing the [atmospheric measurements](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#atmospheric-measurements).
+
+`footprint_store` is the name of the object store containing the [footprints](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#footprints).
+
+`emissions_store` is the name of the object store containing the [a priori emissions/flux](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#a-priori-fluxemissions).
+
+```
 [INPUT.PRIORS]
 ; Input values for extracting footprints, emissions and boundary conditions files (also uses values from INPUT.MEASUREMENTS)
 ; domain (str): Name of inversion spatial domain e.g. "EUROPE"
