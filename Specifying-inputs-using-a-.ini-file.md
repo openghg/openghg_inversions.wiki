@@ -1,7 +1,8 @@
-OpenGHG inversions uses an input script to specify how the inverse modelling should be run and which paths and object stores to use. This means that, unless developing the codebase itself, no parts of the code should have to be edit to get it working on your system.
+OpenGHG inversions uses an input script to specify how the inversion framework should be run and which paths and which object stores to use. This means that, unless developing the codebase itself, no parts of the code should have to be edited to get it working on your system.
 
 You don't need to make the input file from scratch, and templates can [be found here](https://github.com/openghg/openghg_inversions/tree/devel/openghg_inversions/hbmcmc/config).
 
+Below is a walkthrough of an example .ini inputs file to run the Regional Hierarchical Inverse Modelling Environment (RHIME) inversion framework in OpenGHG inversions. Each section of inputs will be explained in small chunks.  
 
 ```
 ; =======================================================================================
@@ -12,7 +13,10 @@ You don't need to make the input file from scratch, and templates can [be found 
 ; Required inputs are marked as such.
 ; All other inputs are optional (defaults will be used)
 ; ======================================================================================= 
+```
+This is just a header, which you are free to edit as fit for your project. Note that, as stated here, required inputs are marked with "; (required)". Although other inputs may default to some value, it is important that you do not rely on the 'defaults' for your own application. For example, probability distributions assigned are essentially a placeholder and will likely not be suitable to your application. Note that unneeded inputs can be removed from the inputs script.
 
+```
 [INPUT.MEASUREMENTS]
 ; Input values for extracting observations
 ; species (str): Species name (check object store for options) e.g. "ch4"
@@ -28,6 +32,13 @@ sites = []             ; (required)
 averaging_period = []  ; (required)
 start_date = " "       ; (required - but can be specified on command line instead)
 end_date = " "         ; (required - but can be specified on command line instead)
+```
+This section details some of the most overarching details about the inversion. \
+`species` is the gas of interest. Species names must be given in a way that OpenGHG will understand. Information on how these are named can be found in the [openghg_defs](https://github.com/openghg/openghg_defs) repository. \
+`use_tracer` must be a bool (`True` or `False`). For RHIME, this must always be `False` as a tracer method is not currently implemented. This will be set to `True` if using [a method that uses a tracer species](https://doi.org/10.5194/acp-22-3911-2022) to quantify emissions within OpenGHG inversion. \
+`sites` is defined list containing all the measurement sites used in the inversion over the inversion period. Each site is defined by a three letter code (e.g., "MHD") and would look something like ["MHD","TAC","JFJ"]. Note that the ordering of the sites may be important for other inputs later in the inputs file, so try to remember what order you have written them in! If measurements from a certain site are not available  over the inversion period, that site will be ignored in the inversion. If no measurements are available, the inversion will fail. \
+`averaging_period` is a list that defined whether the measurements should be averaged into coarser time periods
+
 
 ; save_merged_data (bool): If True, saves merged data object
 ; reload_merged_data (bool): If True, reads merged data object rather than rerunning get_data
