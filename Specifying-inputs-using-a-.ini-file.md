@@ -190,7 +190,13 @@ The basis functions are the representation of the underlying footprints and emis
 ; - "fixed_basis"
 
 mcmc_type = "fixed_basis"
+```
+Currently there is only one option here, but in future it will hopefully be that there will be multiple MCMC implementations.
 
+`mcmc_type` defaults to and must be `mcmc_type = "fixed_basis"`.
+
+
+```
 [MCMC.PDF]
 ; Definitions of PDF shape and parameters for inputs
 ; xprior (dict of dict): Emissions scale factor pdfs for each emissions_name source
@@ -236,8 +242,21 @@ xprior = {"pdf" : "normal", "mu" : 1.0, "sigma" : 1}
 bcprior = {"pdf" : "normal", "mu" : 1.0, "sigma" : 0.5}
 sigprior = {"pdf" : "uniform", "lower" : 0.5, "upper" : 3}
 add_offset = False
-#offsetprior = {}
+offsetprior = {}
+```
+This section defines the probability distributions for the various parameters estimated in the inversion. See the description above or the [pymc documentation](https://www.pymc.io/projects/docs/en/latest/api/distributions/continuous.html) on how to describe the probability distributions.
 
+- `xprior` is the prior distribution of the scaling of the _a priori_ emissions applied to each basis function. E.g., a normal distribution with mean 1 and standard deviation of 1 will have a prior mean of the _a priori_ flux at each basis function, and 100% uncertainty on each basis function.
+
+- `bcprior` is the same as `xprior` but for the boundary condition mole fractions at the edges of the domain.
+
+- `sigprior` is the distribution describing to error due to transport simulations and regridding, and is added in quadrature to the measurement errors. This error terms, after adding in quadrature, is contained in an iid (no off-diagonal elements) covariance matrix within the multivariate normal distribution applied to the likelihood.
+
+- `add_offset` is a bool. If `True` there is an additive bias term that can be applied between the sites, which is estimated in the inversion. The first site in the input list `sites` will not have any bias term added to it, but all others in the list will have their own bias term added in relation to the first site in the list.
+
+- `offsetprior` is the distribution describing the additive offset if `add_offset=True`. This distribution is in the same units as the measurements, e.g., ppb.
+
+```
 [MCMC.BC_SPLIT]
 ; Boundary conditions setup
 ; bc_freq (str/optional): The period over which the baseline is estimated. e.g.
