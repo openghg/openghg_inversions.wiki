@@ -26,22 +26,26 @@ This is just a header, which you are free to edit as fit for your project. Note 
 ; start_date (str): Start of observations to extract (format YYYY-MM-DD)
 ; end_date (str): End of observations to extract (format YYYY-MM-DD) (non-inclusive)
 
-species = ""           ; (required)
+species = "ch4"           ; (required)
 use_tracer = False     ; (required)
-sites = []             ; (required)
-averaging_period = []  ; (required)
-start_date = " "       ; (required - but can be specified on command line instead)
-end_date = " "         ; (required - but can be specified on command line instead)
+sites = ["MHD","TAC","JFJ"]             ; (required)
+averaging_period = ["1h","1h","1h"]  ; (required)
+start_date = "2020-01-01"       ; (required - but can be specified on command line instead)
+end_date = "2020-02-01"         ; (required - but can be specified on command line instead)
 ```
-This section details some of the most overarching details about the inversion. \
-\
-`species` is the gas of interest. Species names must be given in a way that OpenGHG will understand. Information on how these are named can be found in the [openghg_defs](https://github.com/openghg/openghg_defs) repository. \
-\
-`use_tracer` must be a bool (`True` or `False`). For RHIME, this must always be `False` as a tracer method is not currently implemented. This will be set to `True` if using [a method that uses a tracer species](https://doi.org/10.5194/acp-22-3911-2022) to quantify emissions within OpenGHG inversion. \
-\
-`sites` is defined list containing all the measurement sites used in the inversion over the inversion period. Each site is defined by a three letter code (e.g., "MHD") and would look something like ["MHD","TAC","JFJ"]. Note that the ordering of the sites may be important for other inputs later in the inputs file, so try to remember what order you have written them in! If measurements from a certain site are not available  over the inversion period, that site will be ignored in the inversion. If no measurements are available, the inversion will fail. \
-\
-`averaging_period` is a list that defined whether the measurements should be averaged into coarser time periods
+This section details some of the most overarching details about the inversion. 
+
+`species` is the gas of interest. Species names must be given in a way that OpenGHG will understand. Information on how these are named can be found in the [openghg_defs](https://github.com/openghg/openghg_defs) repository. 
+
+`use_tracer` must be a bool (`True` or `False`). For RHIME, this must always be `False` as a tracer method is not currently implemented. This will be set to `True` if using [a method that uses a tracer species](https://doi.org/10.5194/acp-22-3911-2022) to quantify emissions within OpenGHG inversion. 
+
+`sites` is defined list containing all the measurement sites used in the inversion over the inversion period. Each site is defined by a three letter code (e.g., "MHD") and would look something like ["MHD","TAC","JFJ"]. Note that the ordering of the sites may be important for other inputs later in the inputs file, so try to remember what order you have written them in! If measurements from a certain site are not available  over the inversion period, that site will be ignored in the inversion. If no measurements are available, the inversion will fail. 
+
+`averaging_period` is a list that defines whether the measurements should be averaged into coarser time periods. For example, measurements may be made at a high frequency of every few minutes or so. The meteorology used to produce the footprints will likely have a temporal resolution on the order of hourly, and therefore will not be able to resolve the high frequency fluctuation seen in the measurements. Along with other reasons, we can average the measurements in to a coarser resolution. The time will be defined in the same way as [pandas time frequencies](https://pandas.pydata.org/docs/user_guide/timeseries.html#timeseries-offset-aliases), for example "1h" for one hour. Therefore, if we wanted to average our sites `sites = ["MHD","TAC","JFJ"]` to 1, 2, and 3 hours respectively, we would have `averaging_period = ["1h","2h","3h"]`. Note that this averaging will be done on the measurements stored in your object store and not the native measurements. If there is some preprocessing step that has already averaged the data in some way, this will not be known to OpenGHG inversions.
+
+`start_date` is the start date of when emissions will be quantified in the inversion, and from when measurements will first be used. The date format is YYYY-mm-dd.
+
+`end_date` is the end date of when emissions will be quantified and when measurements will no longer be used. The date format is YYYY-mm-dd. Note that `end_date` is not inclusive, e.g., an end date of `"2020-02-01"` will only use measurements up until, and including, 31st January 2020.
 
 ```
 ; save_merged_data (bool): If True, saves merged data object
