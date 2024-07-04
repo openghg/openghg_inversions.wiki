@@ -338,6 +338,25 @@ calculate_min_error = True
 pollution_events_from_obs = True
 no_model_error = False
 ```
+This section contains some additional options for the inversion framework. The above comments generally explain this but additional information is given below for completeness.
+
+- `averaging_error` will add the variability of the measurements within the averaging period defined in the input `averaging_period` to the measurement error if set to `True`. The same caveats apply to `averaging_error` as those in `averaging_period`. The bool will be applies to all sites.
+
+- `min_error` is the a lower bound for the model-measurement mismatch error in the likelihood. Essentially, this is a value added to all measurement errors. This cannot be set and `calculate_min_error` set to `True`.
+
+- `fix_basis_outer_regions` sets fixed 'outer regions' of the domain, far from the region of interest, that are not divided into new basis functions if basis functions are made on the fly using the `basis_algorithm` input. This is a bool. See the above description for more details. 
+
+- `use_bc` defines whether or not boundary conditions will be used in the inversion. If set to `False`, the inversion system assumes that there is no background, or any background will have been subtracted from the measurements contained in the relevant object store.
+
+- `nuts_sampler` is the backend sampling method for the MCMC to run. The options are "numpyro" or "pymc". The default is "pymc" (the standard in the pymc package) and "numpyro" will the JAX accelerated sampler, which can be [faster than the default](https://www.pymc.io/projects/examples/en/latest/samplers/fast_sampling_with_jax_and_numba.html).
+
+- `save_trace` is a bool that, when set to `True` will write the trace (all of the MCMC samples) to a separate file. See the above for more description.
+
+- `calculate_min_error` will compute the equivalent of `min_error` but on-the-fly using the data. There's not currently good documentation for this, so it's best to check out the [code itself](https://github.com/openghg/openghg_inversions/blob/devel/openghg_inversions/hbmcmc/inversion_pymc.py) to learn about this approach and whether it is something you want to implement.
+
+- `pollution_events_from_obs` determines whether the model error is calculated as a fraction of the measured enhancement above the modelled baseline (if `True`) or the prior modelled enhancement (if `False`). This applies only if `calculate_min_error=True`.
+
+- `no_model_error` sets whether to exclude any model error, and only have error from the measurements in the likelihood if set to `True`. This will render all other inputs controlling the model error redundant.
 
 ```
 [MCMC.OUTPUT]
@@ -345,6 +364,11 @@ no_model_error = False
 ; outputpath (str): Directory to write output
 ; outputname (str): Unique identifier for output/run name.
 
-outputpath = " "  ; (required)
-outputname = " "  ; (required)
+outputpath = "/path/to/output/folder"  ; (required)
+outputname = "example_outputs"  ; (required)
 ```
+Finally, these inputs set the location of where the output files from the inversion will be written, and also your inputs file will be copied to this location.
+
+- `outputpath` is the path to the directory to which you would like to write the outputs.
+
+- `outputname` is the identifier tag that you would like to give the output. The final output filename will be have the format {species}_{domain}_{outputname}_{start_date}.nc.
