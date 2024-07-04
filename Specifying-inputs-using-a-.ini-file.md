@@ -94,10 +94,10 @@ filters = []
 ; footprint_store (str): Name of object store with footprints data
 ; emissions_store (str): Name of flux emissions object store
 
-bc_store = " "            ; (required)
-obs_store = " "           ; (required)
-footprint_store = " "     ; (required)
-emissions_store = " "     ; (required)
+bc_store = "example_objectstore"            ; (required)
+obs_store = "example_objectstore"           ; (required)
+footprint_store = "example_objectstore"     ; (required)
+emissions_store = "example_objectstore"     ; (required)
 ```
 The input stores are the object stores where the various input data sets to the inversion are location. If you have not set up your object stores, or the term object store is unfamiliar to you, see the [openGHG tutorials](https://docs.openghg.org/tutorials/index.html). You will have to make sure that openGHG is aware of your object stores, which you can [configure by following these instructions](https://docs.openghg.org/install.html#configuration).
 
@@ -142,7 +142,7 @@ The section heading `[INPUT.PRIORS]` is a bit of a misnomer here, but this secti
 
 - `emissions_name` is an indicator to search for the [a priori emissions/flux](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#a-priori-fluxemissions) that is needed. This name can be searched for using [openGHG functionality.](https://docs.openghg.org/tutorials/local/Adding_data/Adding_ancillary_data.html#reviewing-what-is-in-the-object-store).
 
--`bc_input`, as above, is an indicator to search for the [boundary conditions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-conditions) that are needed in the inversion. This name, if not known, can be searched for using [openGHG functionality.](https://docs.openghg.org/tutorials/local/Adding_data/Adding_ancillary_data.html#reviewing-what-is-in-the-object-store)
+- `bc_input`, as above, is an indicator to search for the [boundary conditions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-conditions) that are needed in the inversion. This name, if not known, can be searched for using [openGHG functionality.](https://docs.openghg.org/tutorials/local/Adding_data/Adding_ancillary_data.html#reviewing-what-is-in-the-object-store)
 
 
 ```
@@ -159,14 +159,31 @@ The section heading `[INPUT.PRIORS]` is a bit of a misnomer here, but this secti
 ; basis_directory (str/None): Directory containing the basis functions (with domain name as subdirectories)
 ; country_file (str/None): Directory with filename  containing the indices of country boundaries in domain
 
-basis_algorithm = " "
+basis_algorithm = "weighted"
+nbasis = 200
 bc_basis_case = "NESW"
 fp_basis_case = None
-nbasis =
 basis_directory = None
 bc_basis_directory = None
-country_file = " "
+country_file = "EUROPE"
+```
+The basis functions are the representation of the underlying footprints and emissions grid at a lower spatial resolution that their native resolution, and how the boundary conditions are represented in the model. This can either be determined on-the-fly in openGHG inversions (for the spatial resolution), or can be defined before using a netcdf file. 
 
+- `basis_algorithm` is the choice of algorithm used to calculate a predetermined number of basis function on-the-fly, based on the _a priori_ contribution to the mole fraction in space. Currently there are two choices: `quadtree` or `weighted`. Higher resolution should ideally be given to those areas with a higher contribution (based on the mean footprints over the inversion period) but also may consider other factors, such as _a priori_ spatial variability. A [quadtree algorithm](https://en.wikipedia.org/wiki/Quadtree) aims to continuously split the domain into four until a desired number of basis functions is reached, while remaining most similar to the original high resolution image. There will always be 3n+1 basis functions using the quadtree algorithm. The weighted algorithm aims to split the domain, ensuring differentiation in basis functions between land and sea, and attempting to make sure that each basis functions has approximately equal contributions to the _a priori_ mole fraction.
+
+- `nbasis` is the number of basis functions to use if calculating the basis functions on-the-fly.
+
+- `bc_basis_case` defines how the boundary conditions are represented in space, as defined in the [boundary condition basis functions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-condition-basis-function) file. Currently the default is "NESW", which represents a boundary condition at the North, East, South and West edges of the domain. 
+
+- `fp_basis_case` is the naming (see format above in input file text) of a netcdf file that defines the spatial basis functions for the footprints and emissions if chosen to do this, rather than calculate them on-the-fly. `None` if calculating on-the-fly. 
+
+- `basis_directory` is the directory where the file described by `fp_basis_case` is located, if using basis function definitions contained in a netcdf file.  `None` if calculating on-the-fly.
+
+- `bc_basis_directory` is the directory where the netcdf file containing the boundary condition basis description is located, and as defined by `bc_basis_case`.
+
+- `country_file` is the netcdf file containing the [country mask](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#country-mask), which defines the locations of countries or regions for which emissions are to be quantified. This must be the full path to the file.
+
+```
 [MCMC.TYPE]
 ; Which MCMC setup to use. This defines the function which will be called and the expected inputs.
 ; Options include:
