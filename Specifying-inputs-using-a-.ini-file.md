@@ -36,7 +36,9 @@ end_date = " "         ; (required - but can be specified on command line instea
 This section details some of the most overarching details about the inversion. \
 `species` is the gas of interest. Species names must be given in a way that OpenGHG will understand. Information on how these are named can be found in the [openghg_defs](https://github.com/openghg/openghg_defs) repository. \
 `use_tracer` must be a bool (`True` or `False`). For RHIME, this must always be `False` as a tracer method is not currently implemented. This will be set to `True` if using [a method that uses a tracer species](https://doi.org/10.5194/acp-22-3911-2022) to quantify emissions within OpenGHG inversion. \
+\
 `sites` is defined list containing all the measurement sites used in the inversion over the inversion period. Each site is defined by a three letter code (e.g., "MHD") and would look something like ["MHD","TAC","JFJ"]. Note that the ordering of the sites may be important for other inputs later in the inputs file, so try to remember what order you have written them in! If measurements from a certain site are not available  over the inversion period, that site will be ignored in the inversion. If no measurements are available, the inversion will fail. \
+\
 `averaging_period` is a list that defined whether the measurements should be averaged into coarser time periods
 
 
