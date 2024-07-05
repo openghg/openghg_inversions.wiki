@@ -4,7 +4,7 @@ You don't need to make the input file from scratch, and templates can [be found 
 
 Below is a walkthrough of an example .ini inputs file to run the Regional Hierarchical Inverse Modelling Environment (RHIME) inversion framework in OpenGHG inversions. Each section of inputs will be explained in small chunks.  
 
-```shell
+```ini
 ; =======================================================================================
 ; Regional Hierarchical Inverse Modelling Environment Configuration File
 ; =======================================================================================
