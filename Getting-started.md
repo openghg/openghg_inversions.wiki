@@ -6,16 +6,13 @@ Here is an overview of what OpenGHG Inversions does, and how to use it.
 
 1.  [First steps](#orgf3238fd)
 2.  [What do you need to run an inversion?](#org4510696)
-    1.  [Data stored in OpenGHG](#orge9dc720)
-    2.  [Data not stored in OpenGHG](#org35e2355)
+    1.  [Data standardised by OpenGHG](#orge9dc720)
+    2.  [Data not standardised by OpenGHG](#org35e2355)
 3.  [How do you run an inversion?](#orgb430906)
-    1.  [Method 1: python script or notebook](#org42edfde)
-    2.  [Method 2: ini file](#org6a59239)
-    3.  [Method 3: as a job on Blue Pebble](#org11c7799)
-4.  [Getting set up on Blue Pebble](#org16ffe70)
-    1.  [Virtual environment](#orgc7be83e)
-    2.  [Example batch job script](#orgc73302c)
-    3.  [Work vs. Home directory](#orgd09b62d)
+    1.  [Using an inputs .ini file](#org42edfde)
+    2.  [From the command line](#org42edcba)
+    3.  [Example batch job script](#orgc73302c)
+
 
 
 <a id="orgf3238fd"></a>
@@ -58,20 +55,14 @@ Flux and boundary conditions data usually has a specific *domain*, but it is not
 
 <a id="org35e2355"></a>
 
-## Data not stored in OpenGHG
+## Data not standardised by OpenGHG
 
--   countries file
-    -   e.g. `country_EUROPE.nc`
-    -   default location is `openghg_inversions/countries`
--   basis functions
-    -   &ldquo;basis function&rdquo; usually means a netCDF file with latitude and longitude coordinates, with integer values. So all of the coordinates with value 1 are in region 1, and so on.
-    -   basis functions for fluxes are created on the fly by a &ldquo;quadtree basis&rdquo; algorithm. You can also read in pre-defined basis functions. Default location: `openghg_inversions/basis_functions`
-    -   basis functions for the boundary conditions have a similar format. Defaul location `openghg_inversions/bc_basis_functions`
+Some of the [input files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#overview-of-inputs-needed-for-openghg-inversions) needed for OpenGHG inversions will not be standardised by the OpenGHG code but will nevertheless have to be in a format recognised by OpenGHG inversoins.
 
-Summary
-
--   basis functions (for flux) are created on the fly, or you can provide them; you need to provide a country file and `bc_basis_functions` files.
--   all of these files can be found in `/group/chemistry/acrg/LPDM`.
+-   [Country mask](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#country-mask): this files defines the regions or country for which you would like to calculate the total emissions. See the information [here](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#country-mask) for more on what this contains and how to create a new country mask file.
+-   Basis functions
+    -   [Boundary Condition Basis Functions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-condition-basis-function): this usually means a netCDF file with latitude and longitude coordinates, with integer values indicating the location of each boundary condition. See [here](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-condition-basis-function) for more information.
+    -   (optional) A basis function file. This is usually made on the fly during an inversion. Currently, the most information on using an existing basis function file is [here](https://github.com/openghg/openghg_inversions/wiki/Specifying-inputs-using-a-.ini-file). 
 
 
 <a id="orgb430906"></a>
@@ -81,64 +72,27 @@ Summary
 
 <a id="org42edfde"></a>
 
-## Method 1: python script or notebook
+## Using an inputs .ini file
 
-Assuming you have the necessary data, you just need to run the `fixedbasisMCMC` function from `hbmcmc.py` in `openghg_inversions.hbmbmc`.
+The easiest way to run the inversion is to update an existing [template inputs file](https://github.com/openghg/openghg_inversions/tree/devel/openghg_inversions/hbmcmc/config). Adapt the .ini file based on your own needs. Some information on the various parameters is contained within the .ini file, but a more complete description is given on the [Inputs file](https://github.com/openghg/openghg_inversions/wiki/Specifying-inputs-using-a-.ini-file) page on this wiki. Note that only the inputs being used need to be contained in the .ini file, and those which are not being used can be removed from the file (unless indicated that it is required).
 
+<a id="org42edcba"></a>
 
-<a id="org6a59239"></a>
+## From the command line
 
-## Method 2: ini file
-
--   Create a `.ini` file based on the templates in `openghg_inversions/config/templates`. (NOTE: these need to be updated.)
--   Activate a conda or venv environment with inversions installed, and call `python <path to openghg_inversions>/openghg_inversions/hbmcmc/run_hbmcmc.py -c somefile.ini`
--   A sample `.ini` script is at the bottom of this document.
-
-
-<a id="org11c7799"></a>
-
-## Method 3: as a job on Blue Pebble
-
--   Create a `.sh` file to run a [batch job using SLURM](https://www.acrc.bris.ac.uk/protected/hpc-docs/job_types/serial.html) using `sbatch`.
--   This file will specify:
-    -   the name of the job
-    -   resources required (number of nodes, number of tasks per node, number of cpus per task, memory required, compute time required). Typically, you need 1 node, 1 task, and as many cpus per task as chains in your inversion (each chain is an indepedent MCMC process; using 4 is best for checking convergence)
-    -   where terminal output and errors should be written
-    -   shell commands to run on the compute node:
-        -   commands to activate your virtual environment
-        -   commands to run an inversion (usually method 2, but you could use method 1 in a python script)
--   On the blue pebble login node, run `sbatch my_inversion_script.sh` (replace `'my_inversion_script'` with whatever your script is called).
--   Use the command `sacct` to see what batch jobs you have running.
-
-
-<a id="org16ffe70"></a>
-
-# Getting set up on Blue Pebble
-
-This is assuming you can ssh into blue pebble, and are able to modify files and run commands there (either on the terminal or through VS code or similar).
-
-(This section is specific to the ACRG group at Bristol, but the parts about running jobs on SLURM could apply elsewhere.)
-
-
-<a id="orgc7be83e"></a>
-
-## Virtual environment
-
--   Blue pebble has pre-installed software called &ldquo;modules&rdquo;.
-    -   `module avail` shows available modules
-    -   `module load ...` will load a module
--   Typically you will use the latest anaconda module: `module load lang/python/anaconda`.
--   To make your own environment for `openghg_inversions`, you should:
-    1.  make a conda env `conda create --name inv_env numpy` (note: installing `numpy` from `conda` will install `openblas`, which is a fast linear algebra library; these libraries are in non-standard locations on Blue Pebble, and `pip install numpy` will not find them.)
-    2.  clone openghg<sub>inversions</sub>: `git clone https://github.com/openghg/openghg_inversions.git`
-    3.  `pip install openghg_inversions` (in the same directory where you just cloned `openghg_inversions`)
-
+To run an inversion from the command line, activate your conda or virtual environment in which OpenGHG inversions is installed, and from the command line you can run, 
+```python
+python <path/to/openghg_inversions>/openghg_inversions/hbmcmc/run_hbmcmc.py -c <yourinputsfile>.ini
+```
+where you will replace the bits in `< >` with your own paths and file names.
 
 <a id="orgc73302c"></a>
 
 ## Example batch job script
 
-This script assumes that you have already created a conda env called `pymc_env` and you have an `.ini` file in a folder called `my_inversions`.
+Alternatively, you may wish to run the inversion using a high performance computer (HPC). Below is an example script that can be used to run an inversion on an HPC using Slurm (a job scheduling system). The submission method can differ between systems and the below is simply the example used on one system. You will have to adapt it for your own needs.
+
+This script assumes that you have already created a conda environment called `pymc_env` and you have created your `.ini` file. Again, you will replace the bits in `< >` with your own paths and file names.
 
 ```bash
 #!/bin/sh
@@ -165,30 +119,11 @@ conda activate pymc_env
 #conda info
 
 # run inversion script
-INI_FILE=/user/home/bm13805/my_inversions/my_hbmcmc_inputs.ini
-python /user/home/bm13805/openghg_inversions/openghg_inversions/hbmcmc/run_hbmcmc.py -c $INI_FILE
+INI_FILE=<path/to/input/file>/<yourinputsfile>.ini
+python <path/to/openghg_inversions>/openghg_inversions/hbmcmc/run_hbmcmc.py -c $INI_FILE
 
-# check numpy config
-# python -c "import numpy as np; np.show_config()"
-# python -c "import pymc"
 ```
 
 If this script is saved as `my_inversions_script.sh`, you would run it with `sbatch my_inversion_script.sh`.
-
-If you comment out the lines under `# run inversion script` and uncomment the lines under `# check numpy config`, you can check if numpy is using a fast linear algebra library. If you are **not** using a fast linear algebra library, then in the `.err` output file you will see the warning:
-
-    WARNING (pytensor): Using NumPy C-API based implementation for BLAS functions.
-
-Your inversion will run much slower if this is the case; try using conda to install numpy before installing `openghg_inversions`, as mentioned above.
-
-
-<a id="orgd09b62d"></a>
-
-## Work vs. Home directory
-
--   Your home directory `/user/home/ab12345` (replace ab12345 with your using name) has a storage quota of 25GB.
--   Check you usage with command `user-quota`.
--   Your work directory `/user/work/ab12345` has a storage quota of 1000GB.
--   Conda environments and the inversion output files can be quite large, so if you are doing many inversions, you should put the output directory in your work directory. (And if you are making multiple conda environments, you should put them in your work directory as well.)
 
 
