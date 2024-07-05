@@ -17,7 +17,7 @@ Below is a walkthrough of an example .ini inputs file to run the Regional Hierar
 
 This is just a header, which you are free to edit as fit for your project. Note that, as stated here, required inputs are marked with "; (required)". Although other inputs may default to some value, it is important that you do not rely on the 'defaults' for your own application. For example, probability distributions assigned are essentially a placeholder and will likely not be suitable to your application. Note that unneeded inputs can be removed from the inputs script.
 
-```
+```ini
 [INPUT.MEASUREMENTS]
 ; Input values for extracting observations
 ; species (str): Species name (check object store for options) e.g. "ch4"
