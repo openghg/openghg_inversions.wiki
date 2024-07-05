@@ -49,6 +49,26 @@ This section details some of the most overarching details about the inversion.
 - `end_date` is the end date of when emissions will be quantified and when measurements will no longer be used. The date format is "YYYY-mm-dd". Note that `end_date` is not inclusive, e.g., an end date of `"2020-02-01"` will only use measurements up until, and including, 31st January 2020.
 
 ```ini
+[MCMC.OUTPUT]
+; Details of where to write the output
+; outputpath (str): Directory to write output
+; outputname (str): Unique identifier for output/run name.
+; country_unit_prefix (str/None): Units to output country emissions.
+
+outputpath = "/path/to/output/folder"  ; (required)
+outputname = "example_outputs"  ; (required)
+
+country_unit_prefix = None
+```
+These inputs set the location of where the output files from the inversion will be written, and also your inputs file will be copied to this location.
+
+- `outputpath` is the path to the directory to which you would like to write the outputs.
+
+- `outputname` is the identifier tag that you would like to give the output. The final output filename will be have the format `{species}_{domain}_{outputname}_{start_date}.nc`.
+
+- `country_unit_prefix` tells OpenGHG inversions which unit to use for the output emissions for countries/regions. Current options are: 'T' will scale to Tg, 'G' to Gg, 'M' to Mg, 'P' to Pg. The default is `None` which will output in g.
+
+```ini
 ; save_merged_data (bool): If True, saves merged data object
 ; reload_merged_data (bool): If True, reads merged data object rather than rerunning get_data
 ; merged_data_name (str): Identifier for loading merged data file. Defaults to None.
@@ -358,7 +378,7 @@ no_model_error = False
 min_error_options = None
 skip_postprocessing = False
 ```
-This section contains some additional options for the inversion framework. The above comments generally explain this but additional information is given below for completeness.
+Finally, this section contains some additional options for the inversion framework. The above comments generally explain this but additional information is given below for completeness.
 
 - `averaging_error` will add the variability of the measurements within the averaging period defined in the input `averaging_period` to the measurement error if set to `True`. The same caveats apply to `averaging_error` as those in `averaging_period`. The bool will be applies to all sites.
 
@@ -381,23 +401,3 @@ This section contains some additional options for the inversion framework. The a
 - `min_error_options` allows the user to pass a dictionary of additional arguments the function used to calculate the minimum model error (as specified by `calculate_min_error`). This is redundant if not run using `calculate_min_error`.
 
 - `skip_postprocessing` is a bool which, if set to `True` will skip the post processing step and output the MCMC output directly to a netcdf file.
-
-```ini
-[MCMC.OUTPUT]
-; Details of where to write the output
-; outputpath (str): Directory to write output
-; outputname (str): Unique identifier for output/run name.
-; country_unit_prefix (str/None): Units to output country emissions.
-
-outputpath = "/path/to/output/folder"  ; (required)
-outputname = "example_outputs"  ; (required)
-
-country_unit_prefix = None
-```
-Finally, these inputs set the location of where the output files from the inversion will be written, and also your inputs file will be copied to this location.
-
-- `outputpath` is the path to the directory to which you would like to write the outputs.
-
-- `outputname` is the identifier tag that you would like to give the output. The final output filename will be have the format `{species}_{domain}_{outputname}_{start_date}.nc`.
-
-- `country_unit_prefix` tells OpenGHG inversions which unit to use for the output emissions for countries/regions. Current options are: 'T' will scale to Tg, 'G' to Gg, 'M' to Mg, 'P' to Pg. The default is `None` which will output in g.
