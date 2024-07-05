@@ -4,7 +4,7 @@ Here is an overview of what OpenGHG Inversions does, and how to use it.
 
 ## Table of Contents
 
-1.  [Overview](#orgf3238fd)
+1.  [First steps](#orgf3238fd)
 2.  [What do you need to run an inversion?](#org4510696)
     1.  [Data stored in OpenGHG](#orge9dc720)
     2.  [Data not stored in OpenGHG](#org35e2355)
@@ -20,48 +20,40 @@ Here is an overview of what OpenGHG Inversions does, and how to use it.
 
 <a id="orgf3238fd"></a>
 
-# Overview
+# First steps
 
 OpenGHG inversions aims to estimate emissions of atmospheric gases using an inverse modelling framework.
 This is not a black box implementation. It requires the user to make choices on how best to set up their estimation method for the application. OpenGHG inversions facilitates the chosen set up and allows parameters to be changes with relative ease.
 
+To get started, you will first have to make sure that openGHG inversion is [installed and set up](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-and-setup) properly. This also requires an [installation of the OpenGHG package](https://github.com/openghg/openghg?tab=readme-ov-file#install-locally). It is recommended that you first install OpenGHG before installing OpenGHG inversions.
 
+See [the conceptual workflow](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction#conceptual-workflow) that describes a high level description of what steps are taken to run an inversion using openGHG inversions. It is also recommended that you familiarise yourself with the basic concepts involved with inverse modelling.
 
--   Countries are required to create &ldquo;bottom-up&rdquo; inventories of emissions. These may be totals for a country, or may be a map of estimated emissions for a given time period.
--   To check these inventories, we create &ldquo;top-down&rdquo; constraints by passing emissions/flux maps through a physical model and comparing the result with observations. We use a Bayesian model to update the flux maps using the given observation data.
--   The model is roughly $\mathrm{obs} \approx \mathrm{sensitivities} \times \mathrm{flux} + \mathrm{baseline} + \mathrm{error}$
--   The baseline is calculated by multiplying the flux at the boundaries by a sensivity map for each boundary &ldquo;curtain&rdquo; (NESW).
--   Disturbances from the baseline are calculated by multiplying a &ldquo;footprint&rdquo; (sensitivities for fluxes) times a flux map.
--   The sensitivities are considered deterministic, and the fluxes and boundary conditions are modelled as random quantities
--   We place prior distributions on the fluxes and boundary conditions and use the observation data and MCMC to sample from their posterior distributions. (These are specified by the `xprior` and `bcprior` variables in the .ini file below.)
--   Roughly, an inversion attempts to solve $\mathrm{obs} - \mathrm{baseline} \approx \mathrm{sensitivities} \times \mathrm{flux}$; the sensitivity matrix is not invertible, so a method like least-squares is necessary. We use a hierarchical Bayesian regression approach, which estimates uncertainties in a natural way.
--   The output of an inversion contains prior and posterior: modelled observations (&ldquo;$Y$&rdquo; variables), fluxes, and boundary conditions.
+Once comfortable with the concepts, and the installation is complete and working, it's time to start getting the inputs ready for the inversion method.
 
 
 <a id="org4510696"></a>
 
 # What do you need to run an inversion?
 
-For an inversion, you need to decide the:
+See the [section on the input files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#overview-of-inputs-needed-for-openghg-inversions) needed to run the inversion as a starting point to become familiar with what is needed to run the inversion.
 
--   gas species (currently you can only choose one)
--   sites (how many, which sites)
--   time period (specified using `start_date`, `end_date`)
--   domain for inversion (for sites in the UK, this is usually `'EUROPE'`)
+Many of the input files needed will already have been created by somebody and, to get started, collaboration and file sharing is likely an easier approach than trying to start from scratch. Members of the [ACRG at the University of Bristol](https://www.bristol.ac.uk/chemistry/research/acrg/) and the [contributors to the OpenGHG inversions](https://github.com/openghg/openghg_inversions/graphs/contributors) package will be happy to help where they can.
 
-Once you know the rough outline of your inversion, you need to make sure the right data is stored in OpenGHG, and you will need a few extra files not stored in OpenGHG.
-
+Once the files have been created or acquired, the next step will be to prepare them for use with OpenGHG inversions.
 
 <a id="orge9dc720"></a>
 
-## Data stored in OpenGHG
+## Data standardised by OpenGHG
 
--   Observation data: stored using `standardise_surface`; look for it using `search_surface`. You need observation data for each site.
--   Flux data: stored using `standardise_flux`; look for it using `search_flux`.
--   Boundary conditions data: stored using `standardise_bc`; look for it using `search_bc`.
--   Footprints: stored using `standardise_footprint`; look for it using `search_footprints` (NOTE: footprint(s) is plural for search, singular for standardise). You need separate footprints for each site.
+The [OpenGHG](https://openghg.org/) package will be used to standardise many of the inputs into a common format. The following inputs must be standardised by OpenGHG and placed in an object store for the inversion to run. Click on the link for each input to learn a little more about it:
 
-NOTE: flux and boundary conditions data usually has a specific *domain*, but it is not specific to any one measurement site, so for multiple sites, you will usually use the same flux and boundary conditions.
+-   [Observation data](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#atmospheric-measurements): these files are stored using the `standardise_surface` in OpenGHG. You can search to see if the data you need is already available using the `search_surface` function in OpenGHG. 
+-   [Flux data](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#a-priori-fluxemissions): these files are stored using the `standardise_flux` function in OpenGHG.  You can search to see if the data you need is already available using the `search_flux` function in OpenGHG.
+-   [Boundary condition data](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-conditions): these files are stored using the `standardise_bc` function in OpenGHG. You can search to see if the data you need is already available using the `search_bc` function in OpenGHG.
+-   [Footprints data](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#footprints): these files are stored using the `standardise_footprint` function in OpenGHG; You can search to see if the data you need is already available using the `search_footprints` function in OpenGHG (NOTE: footprint(s) is plural for search, singular for standardise). 
+
+Flux and boundary conditions data usually has a specific *domain*, but it is not specific to any one measurement site, so for multiple sites, you will usually use the same flux and boundary conditions.
 
 
 <a id="org35e2355"></a>
