@@ -50,17 +50,29 @@ This section details some of the most overarching details about the inversion.
 ```
 ; save_merged_data (bool): If True, saves merged data object
 ; reload_merged_data (bool): If True, reads merged data object rather than rerunning get_data
+; merged_data_name (str): Identifier for loading merged data file. Defaults to None.
 ; merged_data_dir (str): Path to directory with merged data objects.
+; merged_data_only (bool): If True, save merged data, and do nothing else.
+; verbose (bool): If True, runs in verbose mode.
 
 save_merged_data = False
 reload_merged_data = False
-merged_data_dir = " "
+merged_data_name = None
+merged_data_dir = "path/to/merged/dir/"
+merged_data_only = False
+verbose = False
 ```
 - `save_merged_data` is a bool to tell the framework whether it should save a copy of the data required for the inversion once the [various input files](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#overview-of-inputs-needed-for-openghg-inversions) have been read. Reading lots of input files can add a lot of overhead to the run and so this may save time if the same inversion will be run many times without manipulating the input files (e.g., when changing probability distributions in the statistical model).
 
 - `reload_merged_data` is a bool that tells OpenGHG inversions whether to read a merged data file from a previous run where `save_merged_data` was set to `True`. 
 
+- `merged_data_name` is a string to identify the merged data file to load.
+
 - `merged_data_dir` is the directory to which the merged data file should be saved if `save_merged_data = True`. If `save_merged_data = False`, this input has no purpose.  
+
+- `merged_data_only`, if set to `True` will saved the merged data and not continue any further with the inversion code to estimate emissions.
+
+- `verbose` is a bool (defaulting to `False`) of whether to run in verbose mode (useful for error checking).
 
 ```
 ; inlet (list/None): Specific measurements inlet height for the site (list - must match number of sites)
@@ -157,6 +169,7 @@ The section heading `[INPUT.PRIORS]` is a bit of a misnomer here, but this secti
 ; - if None, creates basis function using algorithm specified and associated parameters
 ; nbasis: Number of basis functions to use for algorithm-specified basis function (rounded to %4) in domain
 ; basis_directory (str/None): Directory containing the basis functions (with domain name as subdirectories)
+; basis_output_path (str/None): Directory to save the basis functions.
 ; country_file (str/None): Directory with filename  containing the indices of country boundaries in domain
 
 basis_algorithm = "weighted"
@@ -165,6 +178,7 @@ bc_basis_case = "NESW"
 fp_basis_case = None
 basis_directory = None
 bc_basis_directory = None
+basis_output_path = None
 country_file = "EUROPE"
 ```
 The basis functions are the representation of the underlying footprints and emissions grid at a lower spatial resolution that their native resolution, and how the boundary conditions are represented in the model. This can either be determined on-the-fly in openGHG inversions (for the spatial resolution), or can be defined before using a netcdf file. 
@@ -180,6 +194,8 @@ The basis functions are the representation of the underlying footprints and emis
 - `basis_directory` is the directory where the file described by `fp_basis_case` is located, if using basis function definitions contained in a netcdf file.  `None` if calculating on-the-fly.
 
 - `bc_basis_directory` is the directory where the netcdf file containing the boundary condition basis description is located, and as defined by `bc_basis_case`.
+
+- `basis_output_path` saves the basis functions to a separate file to the given path when generating them on the fly. Usually the basis function file is removed at the end of the run. 
 
 - `country_file` is the netcdf file containing the [country mask](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#country-mask), which defines the locations of countries or regions for which emissions are to be quantified. This must be the full path to the file.
 
@@ -327,6 +343,7 @@ The only reliable way to test for convergence (or at least test for a lack of co
 ; pollution_events_from_obs (bool): Determines whether the model error is calculated as a fraction of:
 ;                                   - the measured enhancement above the modelled baseline (if True)
 ;                                   - the prior modelled enhancement (if False)
+; skip_postprocessing (bool): Whether or not to skip post processing and output MCMC output directly
 
 averaging_error = True
 min_error = 0.0
@@ -337,6 +354,8 @@ save_trace = True
 calculate_min_error = True
 pollution_events_from_obs = True
 no_model_error = False
+min_error_options = None
+skip_postprocessing = False
 ```
 This section contains some additional options for the inversion framework. The above comments generally explain this but additional information is given below for completeness.
 
@@ -358,17 +377,26 @@ This section contains some additional options for the inversion framework. The a
 
 - `no_model_error` sets whether to exclude any model error, and only have error from the measurements in the likelihood if set to `True`. This will render all other inputs controlling the model error redundant.
 
+- `min_error_options` allows the user to pass a dictionary of additional arguments the function used to calculate the minimum model error (as specified by `calculate_min_error`). This is redundant if not run using `calculate_min_error`.
+
+- `skip_postprocessing` is a bool which, if set to `True` will skip the post processing step and output the MCMC output directly to a netcdf file.
+
 ```
 [MCMC.OUTPUT]
 ; Details of where to write the output
 ; outputpath (str): Directory to write output
 ; outputname (str): Unique identifier for output/run name.
+; country_unit_prefix (str/None): Units to output country emissions.
 
 outputpath = "/path/to/output/folder"  ; (required)
 outputname = "example_outputs"  ; (required)
+
+country_unit_prefix = None
 ```
 Finally, these inputs set the location of where the output files from the inversion will be written, and also your inputs file will be copied to this location.
 
 - `outputpath` is the path to the directory to which you would like to write the outputs.
 
 - `outputname` is the identifier tag that you would like to give the output. The final output filename will be have the format `{species}_{domain}_{outputname}_{start_date}.nc`.
+
+- `country_unit_prefix` tells OpenGHG inversions which unit to use for the output emissions for countries/regions. Current options are: 'T' will scale to Tg, 'G' to Gg, 'M' to Mg, 'P' to Pg. The default is `None` which will output in g.
