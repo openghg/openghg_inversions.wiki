@@ -25,6 +25,11 @@ As the inversion framework that we are using uses Bayesian inference, we also ne
 
 Once we have the necessary components used as inputs, they can be put through the inversion framework to produce an estimate of emissions. This inversion framework uses statistical inference to estimate a distribution of possible emissions in space, from which we can extract metrics such as the mean, which are easier to communicate. Uncertainty must be placed on the various aspects of the inversion framework, such as those arising from errors in transport modelling and measurements or uncertainties in our a priori knowledge of emissions. We can also place uncertainties on these uncertainties to create a hierarchical framework, where all these uncertainties are propagated into the final emissions estimate.
 
+The schematic below demonstrates how we can estimate emissions of a gas from atmospheric measurements and a model of atmospheric transport.
+
+![Inverse_modelling_schematic](https://github.com/openghg/openghg_inversions/assets/6997875/936b1507-58fa-4eee-ba84-a629a21cc80b)
+
+
 The output from OpenGHG will give us estimates of the emissions once the statistical inference is complete, along with other useful parameters for error checking and comparisons to data.
 
 Below is an example workflow from start to finish for estimating emissions using OpenGHG inversion. Some of these terms (such as an objectstore) may be unfamiliar to you but will be explained as you continue through the documentation:
