@@ -48,7 +48,7 @@ This section details some of the most overarching details about the inversion.
 
 - `end_date` is the end date of when emissions will be quantified and when measurements will no longer be used. The date format is "YYYY-mm-dd". Note that `end_date` is not inclusive, e.g., an end date of `"2020-02-01"` will only use measurements up until, and including, 31st January 2020.
 
-```
+```ini
 ; save_merged_data (bool): If True, saves merged data object
 ; reload_merged_data (bool): If True, reads merged data object rather than rerunning get_data
 ; merged_data_name (str): Identifier for loading merged data file. Defaults to None.
@@ -75,7 +75,7 @@ verbose = False
 
 - `verbose` is a bool (defaulting to `False`) of whether to run in verbose mode (useful for error checking).
 
-```
+```ini
 ; inlet (list/None): Specific measurements inlet height for the site (list - must match number of sites)
 ; instrument (list/None): Specific instrument for the site (list - must match number of sites)
 ; calibration_scale (str): Measurement calibration scale to use
@@ -98,7 +98,7 @@ filters = []
 
 - `filters` specify ways to remove measurement data that may be difficult to model and cause issues in the inversion. This can either be a list or dictionary with sites as the keys. A different filter, or multiple filters, can be applied to different sites. For example, you could use `filters = {"MHD": ["pblh_inlet_diff", "pblh_min"], "JFJ": None}` to use two different filters at MHD and no filter at JFJ. There is currently not useful documentation for this. The most informative place will be to look at the docstring of the [filtering function](https://github.com/openghg/openghg_inversions/blob/devel/openghg_inversions/utils.py) in the code, or running `from openghg_inversions import utils` and then `?utils.filtering`. If using a list, it must be in the same order as the `sites` input.
 
-```
+```ini
 [INPUT.STORES]
 ; OpenGHG object stores for various data. NB. All data may come from the same 
 ;   object store. This facilitates using multiple object stores.
@@ -122,7 +122,7 @@ The input stores are the object stores where the various input data sets to the 
 
 - `emissions_store` is the name of the object store containing the [a priori emissions/flux](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#a-priori-fluxemissions).
 
-```
+```ini
 [INPUT.PRIORS]
 ; Input values for extracting footprints, emissions and boundary conditions files (also uses values from INPUT.MEASUREMENTS)
 ; domain (str): Name of inversion spatial domain e.g. "EUROPE"
@@ -158,7 +158,7 @@ The section heading `[INPUT.PRIORS]` is a bit of a misnomer here, but this secti
 - `bc_input`, as above, is an indicator to search for the [boundary conditions](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#boundary-conditions) that are needed in the inversion. This name, if not known, can be searched for using [openGHG functionality.](https://docs.openghg.org/tutorials/local/Adding_data/Adding_ancillary_data.html#reviewing-what-is-in-the-object-store)
 
 
-```
+```ini
 [INPUT.BASIS_CASE]
 ; Input values to extract the basis cases to use within the inversion for boundary conditions and emissions
 ; basis_algorithm (str): Choice of basis function algorithm to use. One of "quadtree" or "weighted"
@@ -200,7 +200,7 @@ The basis functions are the representation of the underlying footprints and emis
 
 - `country_file` is the netcdf file containing the [country mask](https://github.com/openghg/openghg_inversions/wiki/Description-of-inputs#country-mask), which defines the locations of countries or regions for which emissions are to be quantified. This must be the full path to the file.
 
-```
+```ini
 [MCMC.TYPE]
 ; Which MCMC setup to use. This defines the function which will be called and the expected inputs.
 ; Options include:
@@ -213,7 +213,7 @@ Currently there is only one option here, but in future it will hopefully be that
 `mcmc_type` defaults to and must be `mcmc_type = "fixed_basis"`.
 
 
-```
+```ini
 [MCMC.PDF]
 ; Definitions of PDF shape and parameters for inputs
 ; xprior (dict of dict): Emissions scale factor pdfs for each emissions_name source
@@ -273,7 +273,7 @@ This section defines the probability distributions for the various parameters es
 
 - `offsetprior` is the distribution describing the additive offset if `add_offset=True`. This distribution is in the same units as the measurements, e.g., ppb.
 
-```
+```ini
 [MCMC.BC_SPLIT]
 ; Boundary conditions setup
 ; bc_freq (str/optional): The period over which the baseline is estimated. e.g.
@@ -294,7 +294,7 @@ boundary condition basis function over the entire inversion period.
 
 - `sigma_per_site` defines whether a separate model error, described by the `sigprior` input, will be estimated for each measurement site, or a single model error will be applied to all sites. This is a bool, with `True` defining a model error for each site.
 
-```
+```ini
 [MCMC.ITERATIONS]
 ; Iteration parameters
 ; nit (int): Number of iterations for MCMC
@@ -313,7 +313,7 @@ An MCMC algorithm samples the posterior distribution many times, gradually build
 
 - `tune` is the number of iterations that will be used to tune the sampler prior to sampling. There is no hard and fast rule for how many sampling steps to use, but a more complex problem may require more sampling steps. 
 
-```
+```ini
 [MCMC.NCHAIN]
 ; nchain (int): Number of chains to run simultaneously. Must be >=2 to allow convergence to be checked.
 
@@ -323,7 +323,7 @@ The only reliable way to test for convergence (or at least test for a lack of co
 
 - `nchain` is the number of times to perform the MCMC sampling, mainly for convergence checks.
 
-```
+```ini
 [MCMC.OPTIONS]
 ; averaging_error (bool): Add variability in averaging period to the measurement error (Note: currently this
 ;                         doesn't work correctly)
@@ -382,7 +382,7 @@ This section contains some additional options for the inversion framework. The a
 
 - `skip_postprocessing` is a bool which, if set to `True` will skip the post processing step and output the MCMC output directly to a netcdf file.
 
-```
+```ini
 [MCMC.OUTPUT]
 ; Details of where to write the output
 ; outputpath (str): Directory to write output
