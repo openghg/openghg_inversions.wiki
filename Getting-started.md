@@ -112,9 +112,12 @@ This script assumes that you have already created a conda environment called `py
 
 
 # Set up Python environment
-module load lang/python/anaconda
+module purge # optional: clear modules
+module load git
+module load languages/python
+# load any other modules you would have on the login node
 eval "$(conda shell.bash hook)"
-conda activate pymc_env
+conda activate pymc_env  # replace with your environment name
 
 #conda info
 
