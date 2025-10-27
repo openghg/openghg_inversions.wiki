@@ -1,6 +1,6 @@
 # Overview of inputs needed for OpenGHG inversions
 
-Once OpenGHG inversions [is installed](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-and-setup) we need to prepare the required inputs to the model.
+Once OpenGHG inversions [is installed](https://github.com/openghg/openghg_inversions?tab=readme-ov-file#installation-and-setup) we need to prepare the required inputs to the model. If running an inversion in a new domain, there may be additional steps required to do this. 
 
 ## Atmospheric measurements
 
@@ -11,8 +11,20 @@ The measurements should be prepared using [OpenGHG](https://openghg.org/). This 
 ## Footprints, boundary conditions and _a priori_ flux
 
 If unfamiliar with the terms footprints, boundary conditions and _a priori_ flux, it may be best to first read the [conceptual introduction](https://github.com/openghg/openghg_inversions/wiki/A-Conceptual-Introduction) to OpenGHG inversions.
-
 These inputs will be standardised using OpenGHG for use in OpenGHG inversions. The standardised input data is added to an [object store](https://en.wikipedia.org/wiki/Object_storage). General information on standardising spatial data using OpenGHG can be found [here](https://docs.openghg.org/tutorials/local/Adding_data/Adding_ancillary_data.html).
+
+All these files must be on the same spatial domain, with consistent latitude and longitude coordinates. These generally correspond to the NAME domains on which the footprints are run. Inversions can currently be carried out on the domains listed in [openghg_defs](https://github.com/openghg/openghg_defs), which are (as of October 2025):
+
+`EUROPE`
+`EASTASIA`
+`USA`
+`ARCTIC`
+`SOUTHAFRICA`
+`WESTUSA`
+`CENTRALASIA`
+`PACIFIC`
+
+Occasionally, it will be necessary to set up a new domain for your inversions. Instructions for that process are here. 
 
 ### Footprints
 
