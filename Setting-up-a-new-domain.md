@@ -19,7 +19,8 @@ np.savetxt('openghg_defs/data/domain/CENTRALASIA_latitude.dat', lats)
 An inversion needs at least two versions of a country file - one with the countries for which to estimate flux, and one which simply defines regions which are land and sea. Both of these can be created using files in the ACRG repository.
 
 - `acrg/acrg/countrymask.py` creates countryfiles from the Natural Earth database. There are options for simple land-based country files, and those that include Exclusive Economic Area (EEZ) regions (the sea around coastal countries that 'belongs' to them). These can be saved anywhere (but ideally in `/group/chem/acrg/LPDM/countries` so that other people can find them), and the filepath is passed directly into the .ini file in an inversion. 
-- `acrg/acrg/make_landsea.py` creates land-sea files from existing countryfiles in the ACRG shared area. They need to be named `country_<DOMAIN>.nc`in the shared area. The resulting file needs to be copied into your openghg_inversions directory at present, as it is used there for creating basis functions in some cases. This may be changed in future. 
+- `acrg/acrg/make_landsea.py` creates land-sea files from existing countryfiles in the ACRG shared area. They need to be named `country-land-sea_<DOMAIN>.nc`in the shared area. Provided it has the correct name, and the `country_directory = <path/to/folder/containing/land-sea file` argument is passed in the .ini file, the inversion should be able to find the file. 
+- If you are interested in fixing outer regions in the same way as InTEM, then you should also create an `outer_region_definition_<DOMAIN>.nc` file and copy this to the same directory as the land-sea files. 
 
 ### Make prior emissions files
 
@@ -42,7 +43,7 @@ Boundary conditions are standardised into the object store, but the inversion al
 
 ### Final steps
 
-Once the input files have been setup, they should be standardised into the object store, passing the correct `domain=<DOMAIN>` argument into the relevant `standardise` functions. One last thing that needs to be done is updating the `paris_regions_dict` in `openghg_inversions/postprocessing/countries.py`. The new domain should be added as a nested dictionary, but can be empty. This will be changed soon. 
+Once the input files have been setup, they should be standardised into the object store, passing the correct `domain=<DOMAIN>` argument into the relevant `standardise` functions. The inversion should run just fine.
 
 
 
