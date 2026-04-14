@@ -1,7 +1,8 @@
 # Research Summary: Inner-Domain Inversion
 
-- PR [#359](https://github.com/openghg/openghg_inversions/pull/359)
-- Issues [#360](https://github.com/openghg/openghg_inversions/pull/360), [#370](https://github.com/openghg/openghg_inversions/pull/370)
+* PR [#359](https://github.com/openghg/openghg_inversions/pull/359)
+* Issues [#360](https://github.com/openghg/openghg_inversions/issues/360), [#370](https://github.com/openghg/openghg_inversions/issues/370)
+* PR [#389](https://github.com/openghg/openghg_inversions/pull/389)
 
 ## Executive Summary
 
@@ -76,9 +77,11 @@ Given those constraints, Section 5 presents three implementation routes:
 - Slowest path.
 - Blocks scientific progress on inner-domain work for too long if the feature is needed soon.
 
-Overall, the recommended path is the modified form of **Option A**: start now with forward-model validation and a clean plain-Dataset inner/outer data structure, then add inner basis handling after the relevant #360 plumbing is available, and only integrate the dual-component inversion on the post-Stage-D builder path from #370. This balances scientific progress, code quality, and reviewability.
+### Recommendations
 
-Briefly on timeline: the immediate priority is still finishing the #370 critical path, especially Stage D / PR #389. Once that lands, late April is focused on getting CO2 multi-sector running, early-to-mid May on stabilization plus #360 structural cleanup, and the second half of May on implementing 6km inner/outer support on the new model path in small slices. Early June is then reserved for scientific validation, regression locking, and release preparation, with the second half of June kept as contingency for defects and release feedback.
+Overall, the recommended path is now a **builder-path-first version of Option A**: continue with forward-model validation and a clean plain-Dataset inner/outer data structure, then add inner-basis handling and pipeline plumbing in small PRs, and integrate the dual-component inversion on the new model-builder path as PR [#389](https://github.com/openghg/openghg_inversions/pull/389) lands. With Stage D ready to merge, the main reason for carrying substantial new inner-domain logic in the legacy `inferpymc` path has largely disappeared.
+
+Briefly on timeline: PR #389 (Stage D of #370) is expected to merge today, which changes the implementation tradeoffs materially. The remainder of April is therefore focused on getting CO2 multi-sector running on the builder path and avoiding further investment in legacy-path model changes unless needed as a short-lived stopgap. Early to mid May is focused on stabilization plus the remaining #360 structural cleanup that is most relevant to 6km support. The second half of May is then the right window for implementing 6km inner/outer support on the new model path in small slices. Early June is reserved for scientific validation, regression locking, and release preparation, with the rest of June kept as contingency for defects and release feedback.
 
 ## 1. Current Standard Inversion Flow<a id="sec1"></a>
 
@@ -254,8 +257,8 @@ The `BasisFunctions` class is the natural abstraction for storing both. The `sen
 
 **What inner-domain work should wait for from #360**:
 
-- **PR-1** (wrapper plumbing + retained BasisFunctions in memory): Inner-domain work needs two `BasisFunctions` objects in memory simultaneously. Without PR-1, there's no clean way to pass both to downstream consumers.
-- **PR-2** (fixedbasisMCMC output cleanup): Before adding inner-domain plumbing to `fixedbasisMCMC`, the existing output code should be clarified — otherwise inner-domain wiring gets mixed into an already messy function.
+*   The original “retained `BasisFunctions` plumbing” dependency has effectively been cleared by [#362](https://github.com/openghg/openghg_inversions/issues/362), so inner-domain work no longer needs to wait for that specific foundation piece.
+*   The remaining relevant #360 work is mainly the structural cleanup around outputs and basis handling (especially [#376](https://github.com/openghg/openghg_inversions/issues/376) and [#383](https://github.com/openghg/openghg_inversions/issues/383)), because inner-domain support should avoid deepening already transitional output/post-processing paths.
 
 **What inner-domain work does NOT need from #360**:
 
@@ -278,7 +281,7 @@ This is exactly the architecture `add_linear_component` (`models/components.py`)
 
 **What inner-domain work should wait for from #370**:
 
-- **Stage D** (switch `inferpymc` to new builder): Once `inferpymc` calls `build_inferpymc_model_components` by default, adding inner domain is clean — just pass an extra `add_linear_component` call. Doing it before Stage D means patching the legacy `inferpymc` body (as PR #359 does), which will need to be redone.
+- **Stage D** (switch `inferpymc` to new builder): Once `inferpymc` calls `build_inferpymc_model_components` by default, adding inner domain is clean — just pass an extra `add_linear_component` call. Doing it before Stage D means patching the legacy `inferpymc` body (as PR #359 does), which will need to be redone. (Note: this PR has been merged #389)
 
 **What inner-domain work does NOT need from #370**:
 
@@ -322,7 +325,7 @@ The current `inferpymc` / `build_inferpymc_model_legacy` hard-codes the single-H
 - `mu += H_inner @ x_inner` in the forward model
 - `nsigma_site` and `nbc` not affected, but `nx_inner` as a new coordinate
 
-In the legacy path this is doable but produces a messy function. In the component builder (`build_inferpymc_model_components`, `inversion_pymc.py:657`), it is as simple as an additional `add_linear_component` call.
+In the legacy path this is doable but produces a messy function. In the component builder (`build_inferpymc_model_components`, `inversion_pymc.py:657`), it is as simple as an additional `add_linear_component` call. (Note: the legacy path has been removed by #389.)
 
 ### 4e. Post-processing rigidity
 
@@ -354,97 +357,113 @@ There's no guarantee that OpenGHG's `ModelScenario` handles a domain-mismatch be
 
 ---
 
-## 5. Staged Implementation Options<a id="sec5"></a>
+## 5\. Staged Implementation Options<a id="sec5"></a>
 
-### Option A — Forward-model-first, then basis, then PyMC (cleanest, slowest)
+### Recommended path — Option A: Builder-path-first, staged integration
 
-**A1. Forward model validation and data structure (now, independent of #360/#370)**
+**Summary:** Now that PR [#389](https://github.com/openghg/openghg_inversions/pull/389) is ready to merge, the best route is to keep inner/outer data handling separate from the current outer-only pipeline, validate the forward model first, and then add inner-domain inversion support directly on the builder path in small reviewable slices.
 
-- Write a function `get_inner_outer_data(site, ...) -> tuple[xr.Dataset, xr.Dataset]` returning `(outer_ds, inner_ds)` as separate plain Datasets.
-- Store inner data in `fp_all[".inner"][site]` to keep it separate from the outer pipeline.
-- No DataTree, no changes to any existing code path.
-- Validate: compute `mf_mod_outer = H_outer @ x_prior` and `mf_mod_inner = H_inner_raw @ x_prior` (without inversion) vs `mf_obs` at test sites. Compare magnitudes and time correlation.
-- **Tradeoff**: Safest, independently reviewable, no regression risk. Doesn't produce an inversion yet.
+This is no longer just the cleanest route; it is also the most practical route. The main architectural blocker in #370 is being removed, so the cost of waiting for the builder path has dropped substantially, while the cost of adding more logic to the legacy path has increased.
 
-**A2. Inner basis generation (after #360 PR-1)**
+**A1. Forward model validation and data structure (now / immediate next step)**
 
-- Add a new function `inner_basis_function(inner_fp_all, start_date, inner_domain, ...)` that generates an inner-domain basis using `quadtreebasisfunction` or `bucketbasisfunction` with the inner-domain `fp_x_flux`.
-- Returns `inner_basis_data_array` with its own integer region labels (NOT reusing outer region integers).
-- Add `H_inner` computation: `apply_fp_basis_functions(fp_x_flux_inner, inner_basis_data_array)` → `H_inner[inner_region, time]`.
-- Store in `fp_all[".inner"][site]["H_inner"]` and `fp_all[".inner_basis"]`.
-- **Interaction with #360**: Best done after PR-1 so both basis objects can be retained as `BasisFunctions` instances.
-- **Tradeoff**: Correct inner-domain basis; deferred until #360 PR-1, which takes time.
+*   Write a function `get_inner_outer_data(site, ...) -> tuple[xr.Dataset, xr.Dataset]` returning `(outer_ds, inner_ds)` as separate plain Datasets.
+*   Store inner data in `fp_all[".inner"][site]` to keep it separate from the outer pipeline.
+*   No DataTree, no changes to existing outer-only behavior.
+*   Validate combined forward-model behaviour before inversion coupling.
 
-**A3. Pipeline plumbing (parallel with #360 PR-2)**
+**A2. Inner basis generation (can start once the data structure is settled)**
 
-- Extend `basis_functions_wrapper` to optionally also call inner basis generation and return inner H matrices.
-- Extend `make_inv_inputs` to optionally stack `H_inner` from `fp_all[".inner"][site]["H_inner"]` into a separate `H_inner` tensor.
-- Keep the outer pipeline unchanged (no DataTree) — just append inner state at the dataset level.
-- Regression test: inner-absent runs produce byte-identical output to pre-change runs.
-- **Interaction with #360 PR-2**: The output cleanup in #360 PR-2 is done concurrently; inner-domain plumbing adds `H_inner` as an optional extra output.
+*   Add a dedicated inner-domain basis function using inner-domain `fp_x_flux`.
+*   Produce a separate `inner_basis_data_array` and `H_inner[inner_region, time]`.
+*   Keep inner basis coordinates and state dimension distinct from the outer basis and `region`/`nx`.
 
-**A4. PyMC integration (after #370 Stage D)**
+**A3. Pipeline plumbing (small staged PRs)**
 
-- In `build_inferpymc_model_components`, if `H_inner` is present, call `add_linear_component(H_inner, var_name="x_inner", dims="nx_inner")` and add its output to `mu`.
-- Use a separate prior specification `xprior_inner` (or default to same as `xprior`).
-- Track `x_inner` posteriors in the returned trace.
-- **Interaction with #370**: This is natural once Stage D makes component builder the default.
+*   Extend basis/input assembly to carry optional inner-domain sensitivities alongside the existing outer path.
+*   Keep outer-only runs unchanged.
+*   Add regression tests confirming inner-absent runs behave identically to pre-change runs.
 
-**A5. Post-processing (after #360 PR-4)**
+**A4. PyMC integration on the builder path (immediately after #389 lands)**
 
-- Extend `InversionOutput` to optionally carry `inner_flux`, `inner_basis`, `inner_trace`.
-- Add a new output path (or extend existing) to compute posterior inner-domain flux maps.
-- **Tradeoff**: Most deferred but cleanest; leaves inner-domain flux maps until the full refactor.
+*   Add the inner-domain contribution as a second linear component on the builder path.
+*   Use a distinct inner state dimension (`nx_inner` / `inner_region`) and separate prior handling.
+*   Avoid introducing substantial new inner-domain logic into the legacy `inferpymc` path unless timing forces a short-lived bridge.
 
----
+**A5. Post-processing and outputs**
 
-### Option B — Minimal viable inner-domain inversion (faster path, more debt)
+*   Extend output structures only once there is a clear representation for inner-domain posterior state and flux products.
+*   Keep this as a separate step rather than bundling it with model integration.
 
-**B1. Data and masking (now, independent)**
+**Pros**
 
-- As A1 but less engineered: `fp_all[".inner"][site]` contains plain Datasets with `fp_x_flux_inner`.
-- Inner `ModelScenario` flux masking is a standalone helper, tested independently.
+*   Best fit to the architecture that will exist after #389 merges.
+*   Lowest long-term rework risk.
+*   Keeps outer-only behaviour stable.
+*   Produces smaller, easier-to-review PRs.
+*   Makes scientific validation happen before inversion complexity is added.
 
-**B2. Inner basis and `H_inner` construction (can be done before #360 PR-1)**
+**Cons**
 
-- Use existing `apply_fp_basis_functions` directly (not via `BasisFunctions` class) to compute `H_inner` using a new inner-domain basis array.
-- Accept that `BasisFunctions` object will not be retained for now (can be retrofitted in #360 PR-4).
+*   Still requires sequencing and discipline across several PRs.
+*   Some inner-domain outputs will lag behind the first working model integration.
 
-**B3. Legacy `inferpymc` extension (can land before #370 Stage D)**
+### Option B — Short-lived bridge on the legacy path
 
-- Add `Hx_inner`, `xprior_inner`, `x_inner` to the legacy `build_inferpymc_model_legacy` path with clear TODO comments for Stage D cleanup.
-- Accept technical debt.
-- Partial post-processing: expose `xouts_inner` in the returned dict; skip country flux for inner domain initially.
-- **Interaction with #370**: This code will be replaced when Stage D lands; flag it explicitly with issue references.
+**Summary:** Extend the legacy path just enough to obtain a runnable inner-domain inversion sooner, then replace that work after the builder-path integration is available.
 
-**Tradeoffs of Option B**: Gets to a working inner-domain inversion faster (months, not quarters). Creates deliberate technical debt in `inferpymc` that must be cleaned up in #370 Stage D. Risk of the cleanup never happening.
+This is understandable as a tactical response to schedule pressure, and some of the current work effectively sits in this category. However, with PR #389 expected to merge today, this should now be treated as a fallback rather than the default route.
 
----
+**When it is justified**
 
-### Option C — Wait for refactors, integrate cleanly (slowest, highest quality)
+*   If there is immediate scientific need for a runnable prototype before the builder-path slices can land.
+*   If a short-term demonstration is more important than minimizing rework.
 
-Wait for #360 PR-4 (BasisFunctions primary path) and #370 Stage D (component builder default), then:
+**Why it is no longer the preferred route**
 
-- Write `build_inner_outer_model` in `openghg_inversions.models` using two `add_linear_component` calls.
-- Use retained `BasisFunctions` objects for both outer and inner.
-- Extend `InversionOutput` for inner domain state.
+*   It adds code to a path that is actively being retired.
+*   It increases the chance of duplicating model logic across legacy and builder implementations.
+*   It makes review and cleanup harder precisely when the architecture is becoming clearer.
 
-**Tradeoffs**: Cleanest code, no tech debt. But inner-domain work is blocked 6–12 months on other refactors. Appropriate if scientific usage is not urgent.
+**Pros**
 
----
+*   Fastest route to a provisional prototype if urgent.
+*   Can de-risk some scientific questions early.
 
-### Recommended path: Modified Option A
+**Cons**
 
-- **Now**: A1 (forward model validation with plain Datasets, no PR yet). Produces scientific evidence for the inner-domain enhancement.
-- **After #360 PR-1**: A2 (inner basis generation using `BasisFunctions`). Can be a PR separate from outer-domain changes.
-- **In parallel with #360 PR-2**: A3 (pipeline plumbing, no DataTree). Small, reviewable, zero regression risk.
-- **After #370 Stage C**: A4 proto (add inner linear component using `add_linear_component` in the component builder even before it's default, for testing/parity).
-- **After #370 Stage D**: A4 final (switch default to include inner domain; retire legacy inner-domain code).
-- **After #360 PR-4**: A5 (post-processing).
+*   Highest rework risk.
+*   Harder to keep temporary abstractions from becoming permanent.
+*   More likely to leave follow-up cleanup behind.
 
-This sequencing keeps every stage independently reviewable, avoids breaking the outer-only pipeline, and aligns with the existing refactor plans.
+### Option C — Wait for everything, then integrate
 
----
+**Summary:** Defer substantive inner-domain integration until the remaining #360 cleanup and builder-path adoption are further settled, then implement directly on the intended end-state.
+
+This remains the cleanest theoretical route, but it is now less attractive as a planning option because it delays useful scientific and engineering progress without a clear compensating benefit.
+
+**Pros**
+
+*   Cleanest end-state.
+*   Minimal duplicate implementation effort.
+
+**Cons**
+
+*   Too slow relative to the current timetable.
+*   Unnecessarily delays validation and integration work that can now proceed safely.
+
+### Recommended sequencing and dated milestones
+
+*   **Today / this week:** PR #389 merges; treat builder-path integration as the default target for model changes.
+*   **Remainder of April:** keep effort focused on builder-path CO2 multi-sector work and forward-model validation for inner/outer handling; avoid additional legacy-path investment except for tightly scoped stopgaps.
+*   **Early to mid May:** stabilize the builder path and finish the remaining #360 structural cleanup most relevant to basis/output handling for 6km support.
+*   **Second half of May:** implement 6km inner/outer support on the new model path in small PRs (data structure, basis, plumbing, model integration).
+*   **Early June:** scientific validation, regression locking, and release preparation.
+*   **Rest of June:** contingency for defects, review feedback, and release adjustments.
+
+### Practical recommendation
+
+The recommendation is therefore a builder-path-first **Option A**. Option B should remain available as a contingency if timing or scientific urgency demands a short-lived bridge, but it should no longer be presented as an equally attractive primary route now that Stage D is effectively at merge point. Option C is still useful as a statement of architectural preference, but it is no longer a realistic delivery strategy for the current timetable.
 
 ## 6. Testing and Validation Strategies<a id="sec6"></a>
 
