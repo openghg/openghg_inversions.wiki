@@ -41,7 +41,7 @@
 
 ## Planning
 - [High-res inner regions](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions)
-  - [Current standard inversions flow](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#1.-Current-Standard-Inversion-Flow)
+  - [Current standard inversions flow](high-res-inner-regions#sec1)
   - [What PR 359 is Trying to Do, and How It Diverges](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#2.-What-PR-359-is-Trying-to-Do,-and-How-It-Diverges)
   - [How Issues 360 and 370 Intersect With Inner-Domain Work](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#3.-How-Issues-360-and-370-Intersect-With-Inner-Domain-Work)
   - [Obstacles to Implementing Inner-Domain Inversion Support](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#4.-Obstacles-to-Implementing-Inner-Domain-Inversion-Support)

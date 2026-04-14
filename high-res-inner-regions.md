@@ -3,7 +3,9 @@
 - PR [#359](https://github.com/openghg/openghg_inversions/pull/359)
 - Issues [#360](https://github.com/openghg/openghg_inversions/pull/360), [#370](https://github.com/openghg/openghg_inversions/pull/370)
 
-## 1. Current Standard Inversion Flow (end-to-end)
+## 1. Current Standard Inversion Flow<a id="sec1"></a>
+
+End-to-end description of current inversion pipeline.
 
 ### Entry point: `fixedbasisMCMC` (`hbmcmc/hbmcmc.py:153`)
 
