@@ -106,7 +106,7 @@ All paths go via `make_inv_out_for_fixed_basis_mcmc` (`postprocessing/inversion_
 
 ---
 
-## 2. What PR 359 is Trying to Do, and How It Diverges
+## 2. What PR 359 is Trying to Do, and How It Diverges<a id="sec2"></a>
 
 PR #359 (`inner_domain_adaptation`) adds 486 lines across 10 files. The core idea is: run a second LPDM on a higher-resolution inner grid, get a separate `fp_inner`, compute `fp_x_flux_inner`, build `H_inner`, and solve `mu = H_outer @ x_outer + H_inner @ x_inner` in PyMC.
 
@@ -162,7 +162,7 @@ mu = (Hx - Hx_inner) @ x + Hx_inner @ x_inner
 
 ---
 
-## 3. How Issues 360 and 370 Intersect With Inner-Domain Work
+## 3. How Issues 360 and 370 Intersect With Inner-Domain Work<a id="sec3"></a>
 
 ### Issue #360 (BasisFunctions class refactor)
 
@@ -210,7 +210,7 @@ This is exactly the architecture `add_linear_component` (`models/components.py`)
 
 ---
 
-## 4. Obstacles to Implementing Inner-Domain Inversion Support
+## 4. Obstacles to Implementing Inner-Domain Inversion Support<a id="sec4"></a>
 
 ### 4a. No forward-model abstraction for combined inner/outer
 
@@ -277,7 +277,7 @@ There's no guarantee that OpenGHG's `ModelScenario` handles a domain-mismatch be
 
 ---
 
-## 5. Staged Implementation Options
+## 5. Staged Implementation Options<a id="sec5"></a>
 
 ### Option A — Forward-model-first, then basis, then PyMC (cleanest, slowest)
 
@@ -369,7 +369,7 @@ This sequencing keeps every stage independently reviewable, avoids breaking the 
 
 ---
 
-## 6. Testing and Validation Strategies
+## 6. Testing and Validation Strategies<a id="sec6"></a>
 
 ### Unit tests (fast, no real data)
 
@@ -415,7 +415,7 @@ This sequencing keeps every stage independently reviewable, avoids breaking the 
 
 ---
 
-## 7. Conceptual Sketch: Standard vs. Inner/Outer Process
+## 7. Conceptual Sketch: Standard vs. Inner/Outer Process<a id="sec7"></a>
 
 ### Current standard process
 
@@ -475,7 +475,7 @@ y[nmeasure] ~ Normal(mu, eps)
 
 ---
 
-## File/Function Reference Index
+## File/Function Reference Index<a id="sec8"></a>
 
 | Component | File | Key functions/classes |
 |---|---|---|
