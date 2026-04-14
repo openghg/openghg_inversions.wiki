@@ -38,3 +38,6 @@
 - [Discussions](https://github.com/openghg/openghg_inversions/discussions)
 - [Issues](https://github.com/openghg/openghg_inversions/issues)
 - [Pull Requests](https://github.com/openghg/openghg_inversions/pulls)
+
+## Planning
+- [High-res inner regions](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions)
