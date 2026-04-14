@@ -1,4 +1,7 @@
-# Research Summary: Inner-Domain Inversion (PR #359, Issues #360, #370)
+# Research Summary: Inner-Domain Inversion
+
+- PR [#359](https://github.com/openghg/openghg_inversions/pull/359)
+- Issues [#360](https://github.com/openghg/openghg_inversions/pull/360), [#370](https://github.com/openghg/openghg_inversions/pull/370)
 
 ## 1. Current Standard Inversion Flow (end-to-end)
 
@@ -101,7 +104,7 @@ All paths go via `make_inv_out_for_fixed_basis_mcmc` (`postprocessing/inversion_
 
 ---
 
-## 2. What PR #359 is Trying to Do, and How It Diverges
+## 2. What PR 359 is Trying to Do, and How It Diverges
 
 PR #359 (`inner_domain_adaptation`) adds 486 lines across 10 files. The core idea is: run a second LPDM on a higher-resolution inner grid, get a separate `fp_inner`, compute `fp_x_flux_inner`, build `H_inner`, and solve `mu = H_outer @ x_outer + H_inner @ x_inner` in PyMC.
 
@@ -157,7 +160,7 @@ mu = (Hx - Hx_inner) @ x + Hx_inner @ x_inner
 
 ---
 
-## 3. How #360 and #370 Intersect With Inner-Domain Work
+## 3. How Issues 360 and 370 Intersect With Inner-Domain Work
 
 ### Issue #360 (BasisFunctions class refactor)
 

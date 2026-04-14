@@ -41,3 +41,11 @@
 
 ## Planning
 - [High-res inner regions](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions)
+  - [Current standard inversions flow](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#1.-Current-Standard-Inversion-Flow)
+  - [What PR 359 is Trying to Do, and How It Diverges](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#2.-What-PR-359-is-Trying-to-Do,-and-How-It-Diverges)
+  - [How Issues 360 and 370 Intersect With Inner-Domain Work](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#3.-How-Issues-360-and-370-Intersect-With-Inner-Domain-Work)
+  - [Obstacles to Implementing Inner-Domain Inversion Support](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#4.-Obstacles-to-Implementing-Inner-Domain-Inversion-Support)
+  - [Staged Implementation Options](https://github.com/openghg/openghg_inversions/wiki/high-res-inner-regions#5.-Staged-Implementation-Options)
+  - [Testing and Validation Strategies](high-res-inner-regions#6.-Testing-and-Validation-Strategies)
+  - [Conceptual Sketch: Standard vs. Inner/Outer Process](high-res-inner-regions#7.-Conceptual-Sketch:-Standard-vs.-Inner/Outer-Process)
+  - [File/Function Reference Index](high-res-inner-regions#File/Function-Reference-Index)
