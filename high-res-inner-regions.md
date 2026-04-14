@@ -500,3 +500,34 @@ y[nmeasure] ~ Normal(mu, eps)
 | Filtering | `filters.py:134` | `filtering` |
 
 
+## Updated timeline<a id="sec9"></a>
+
+Updated timeline based on current status (#370 Stages A–C closed, Stage D in PR #389, Stage E optional; #360 has #376 and #383 still open) and your June/April deadlines:
+
+- Apr 14–18: finish #370 critical path
+  - Prioritize review/merge of PR #389 (Stage D / issue #374).
+  - Freeze new model-path changes until Stage D is merged (to avoid rework on legacy inferpymc path).
+  - Treat #375 as non-blocking follow-up (defer unless needed for bugs/docs).
+- Apr 18–30: CO2 multi-sector “running” milestone (not necessarily released)
+  - Build directly on merged Stage D dataset-first model path.
+  - Focus scope on runtime success + scientific sanity checks (not full packaging/release polish).
+  - Parallel track: external code/API updates needed for CO2 multi-sector wiring.
+- May 1–15: multi-sector hardening for June release
+ - Stabilization pass: regression tests, edge-case fixes, output compatibility checks, docs updates needed for release readiness.
+ - Keep model-architecture churn minimal; prioritize reliability.
+- May 1–20: #360 structural blockers for 6km
+ - Complete #376 (fixedbasisMCMC output cleanup) to reduce coupling before 6km integration.
+ - Start/continue #383 (BasisFunctions in postprocessing) with fallback preserved.
+- May 15–31: 6km inner/outer inversion implementation on new model path
+ - Implement 6km integration only on Stage D builder path (not legacy path).
+ - Land in small slices: forward-model/data structure → basis/H split → PyMC dual-component integration.
+ - Keep postprocessing incremental with compatibility mode while #383 finalizes.
+- Jun 1–15: 6km finalization + release prep
+ - Scientific validation campaign (real-data runs), regression lock, docs/changelog, release checklist.
+ - Ensure both deliverables are release-ready by June:
+   - multi-sector inversion release
+   - 6km final release
+- Jun 15–30: buffer window
+ - Reserved for late defects, release-candidate feedback, and any #375 cleanup that becomes necessary.
+
+Key timeline change from previous plan: because PR #389 is already open, the best path is to pull 6km and multi-sector work onto the Stage D builder immediately after merge, instead of extending legacy inferpymc paths.
