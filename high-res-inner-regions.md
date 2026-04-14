@@ -3,6 +3,83 @@
 - PR [#359](https://github.com/openghg/openghg_inversions/pull/359)
 - Issues [#360](https://github.com/openghg/openghg_inversions/pull/360), [#370](https://github.com/openghg/openghg_inversions/pull/370)
 
+## Executive Summary
+
+This note recommends not merging PR [#359](https://github.com/openghg/openghg_inversions/pull/359) in its current form. The PR is aiming at the right scientific capability — a combined outer/inner inversion with a second high-resolution LPDM domain — but it currently introduces the feature through the wrong abstractions and with several model-level inconsistencies. In particular, it conflates outer and inner basis semantics, overloads the state-space dimensions, changes core data structures in a way that would break existing callers, and adds logic to the legacy PyMC path that is already being refactored elsewhere.
+
+Section 1 is primarily background: it describes the current single-domain inversion flow from data retrieval through basis construction, input assembly, PyMC inference, and post-processing. That context is useful because it shows exactly where inner-domain support has to plug in, but the main decisions are downstream of that baseline.
+
+From Section 2, the key conclusion is that PR #359 should be decomposed and reworked rather than reviewed as a single mergeable feature PR. The most important changes needed are:
+- do not make `merged_scenario_data` return `xr.DataTree` unconditionally;
+- do not apply the outer basis to the inner high-resolution footprint;
+- give the inner state vector its own dimension (`nx_inner` / `inner_region`) rather than reusing `nx`;
+- use the correctly masked outer contribution directly, rather than algebraically subtracting `H_inner` from `H`;
+- avoid landing inner-domain work only in the legacy `inferpymc` path;
+- defer or redesign post-processing changes until there is a clear representation for inner-domain outputs.
+
+Section 3 shows that this work sits directly on top of two ongoing refactors:
+- **Issue #360** is creating the `BasisFunctions` abstractions and cleaning up `fixedbasisMCMC` outputs. This is highly relevant because inner-domain inversion needs two basis systems in memory at once: one outer, one inner.
+- **Issue #370** is moving the PyMC model onto the new builder/component path. This is highly relevant because the correct inner/outer model is naturally expressed as two linear components, whereas patching the old monolithic `inferpymc` path creates short-lived technical debt.
+
+The practical implication is that inner-domain implementation should align with those refactors rather than cut across them. Some pieces can proceed now — especially forward-model validation and data-structure experiments — but the final inversion integration should target the new builder path, not the legacy one.
+
+From Section 4, the biggest obstacles are architectural rather than purely algorithmic:
+- there is no clean forward-model abstraction yet for a combined outer/inner scenario;
+- current `fp_all` / `fp_data` dict plumbing makes nested structures fragile;
+- the inner domain needs its own basis generation, not reuse of the outer basis;
+- the current model code assumes a single `H` matrix and a single emissions state vector;
+- post-processing is tightly coupled to the one-domain assumption;
+- several existing helper functions and filters assume a plain `xr.Dataset` path and would regress if DataTree became the default structure.
+
+Given those constraints, Section 5 presents three implementation routes:
+
+### Option A — Forward-model-first, then basis, then PyMC
+
+**Summary:** Build and validate the inner/outer forward-model pieces first, keep inner data separate from the outer pipeline, then add basis and PyMC integration in staged PRs aligned with #360 and #370.
+
+**Pros**
+- Lowest regression risk.
+- Keeps outer-only runs stable.
+- Produces small, reviewable PRs.
+- Best alignment with the ongoing basis and builder refactors.
+- Most scientifically defensible path because it validates the forward model before inversion coupling.
+
+**Cons**
+- Slower to reach a full working inversion.
+- Requires waiting for some upstream refactor milestones before full integration.
+
+### Option B — Minimal viable inner-domain inversion
+
+**Summary:** Implement a working inner-domain inversion sooner by wiring inner `H` and `x_inner` into the existing code with minimal abstraction changes, accepting deliberate short-term technical debt.
+
+**Pros**
+- Fastest route to a runnable inner-domain inversion.
+- Can demonstrate capability earlier if scientific urgency is high.
+- Some data and basis work can proceed immediately.
+
+**Cons**
+- Adds code to paths that are already being replaced.
+- Higher likelihood of rework once #370 Stage D lands.
+- Greater risk of mixing temporary and permanent abstractions.
+- Harder to review and maintain cleanly.
+
+### Option C — Wait for refactors, then integrate cleanly
+
+**Summary:** Delay inner-domain inversion integration until the basis and model refactors are further complete, then implement directly on the intended long-term architecture.
+
+**Pros**
+- Cleanest end-state.
+- Avoids duplicate implementation effort.
+- Fits naturally with dual-basis and dual-component model design.
+
+**Cons**
+- Slowest path.
+- Blocks scientific progress on inner-domain work for too long if the feature is needed soon.
+
+Overall, the recommended path is the modified form of **Option A**: start now with forward-model validation and a clean plain-Dataset inner/outer data structure, then add inner basis handling after the relevant #360 plumbing is available, and only integrate the dual-component inversion on the post-Stage-D builder path from #370. This balances scientific progress, code quality, and reviewability.
+
+Briefly on timeline: the immediate priority is still finishing the #370 critical path, especially Stage D / PR #389. Once that lands, late April is focused on getting CO2 multi-sector running, early-to-mid May on stabilization plus #360 structural cleanup, and the second half of May on implementing 6km inner/outer support on the new model path in small slices. Early June is then reserved for scientific validation, regression locking, and release preparation, with the second half of June kept as contingency for defects and release feedback.
+
 ## 1. Current Standard Inversion Flow<a id="sec1"></a>
 
 End-to-end description of current inversion pipeline.
