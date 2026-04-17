@@ -50,3 +50,4 @@
   - [Conceptual Sketch: Standard vs. Inner/Outer Process](high-res-inner-regions#sec7)
   - [File/Function Reference Index](high-res-inner-regions#sec8)
   - [Updated timeline](high-res-inner-regions#sec9)
+- [PyMC and inversion pipeline refactor](flexible-inversions-refactor)
