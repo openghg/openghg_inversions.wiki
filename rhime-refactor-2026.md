@@ -374,7 +374,7 @@ work can proceed in parallel.
 
 ## 5. Milestones
 
-### Milestone 1: RHIME pipeline and multi-sector tracer bullet
+### [Milestone 1: RHIME pipeline and multi-sector tracer bullet](https://github.com/openghg/openghg_inversions/milestone/9)
 
 **Purpose:** create the modern pathway that future model variants can use.
 
@@ -447,7 +447,7 @@ Constraints:
 - write focused tests and run the available lint/type/test commands.
 ```
 
-### Milestone 2: high-resolution RHIME and parallel extension hooks
+### [Milestone 2: high-resolution RHIME and parallel extension hooks](https://github.com/openghg/openghg_inversions/milestone/10)
 
 **Purpose:** implement the 6 km / high-resolution case on the modern pathway and harden the extension
 pattern before another custom branch diverges.
@@ -503,7 +503,7 @@ Constraints:
 - use the same InversionOutput/PreparedInversionRun pattern as milestone 1.
 ```
 
-### Milestone 3: linked CO2/O2 tracer inversion
+### [Milestone 3: linked CO2/O2 tracer inversion](https://github.com/openghg/openghg_inversions/milestone/11)
 
 **Purpose:** add the linked primary-species/tracer model needed for CO2/O2 work.
 
@@ -531,7 +531,7 @@ where `r_sector` encodes the fixed conversion/oxidation relationship and sign co
 The key requirement is that the latent state is not duplicated independently for CO2 and O2 when the
 science says both should constrain the same sector state.
 
-### Milestone 4: component reconstruction and serialisable run bundles
+### [Milestone 4: component reconstruction and serialisable run bundles](https://github.com/openghg/openghg_inversions/milestone/12)
 
 **Purpose:** make the design robust enough for post-processing, non-PyMC workflows, and reproducible
 experiments.
@@ -545,7 +545,7 @@ experiments.
   package versions, sampling settings, and output settings.
 - Reproduce post-processing from a run bundle without re-reading raw object-store data.
 
-### Milestone 5: deprecate `hbmcmc` and legacy names
+### [Milestone 5: deprecate `hbmcmc` and legacy names](https://github.com/openghg/openghg_inversions/milestone/13)
 
 **Purpose:** reduce maintenance burden after modern RHIME paths cover production needs.
 
