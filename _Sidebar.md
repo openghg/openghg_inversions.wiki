@@ -51,3 +51,4 @@
   - [File/Function Reference Index](high-res-inner-regions#sec8)
   - [Updated timeline](high-res-inner-regions#sec9)
 - [PyMC and inversion pipeline refactor](flexible-inversions-refactor)
+- [Modern RHIME inversion pipeline plan](rhime-refactor-2026)
